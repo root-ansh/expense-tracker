@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<font-family xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- Poppins SemiBold -->
+    <font
+        app:font="@font/poppins_semi_bold"
+        app:fontStyle="normal"
+        app:fontWeight="400" />
+
+    <!-- Poppins Medium -->
+    <font
+        app:font="@font/poppins_medium"
+        app:fontStyle="normal"
+        app:fontWeight="400" />
+
+    <!-- Poppins Regular -->
+    <font
+        app:font="@font/poppins_regular"
+        app:fontStyle="normal"
+        app:fontWeight="400" />
+
+</font-family>
