@@ -107,6 +107,8 @@ dependencies {
     ksp(libs.hilt.compiler)
     ksp(libs.androidx.hilt.compiler)
 
-    //misc: timber logger
+    //misc: timber logger, charts ui lib
     implementation(libs.timber)
+    implementation(libs.mpandroidchart)
+
 }

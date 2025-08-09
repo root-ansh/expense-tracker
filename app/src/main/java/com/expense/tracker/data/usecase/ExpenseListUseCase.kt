@@ -2,6 +2,7 @@ package com.expense.tracker.data.usecase
 
 import androidx.annotation.Keep
 import com.expense.tracker.commons.DateFormats
+import com.expense.tracker.commons.capitaliseEachWord
 import com.expense.tracker.commons.toDateString
 import com.expense.tracker.data.remote.dto.ExpenseDTO
 import com.expense.tracker.data.remote.remote.ExpenseRemote
@@ -11,6 +12,10 @@ import com.expense.tracker.data.cache.cache_source.AppGeneratedExpenseCache
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import timber.log.Timber
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
 import javax.inject.Inject
 
 class ExpenseListUseCase @Inject constructor(
@@ -85,9 +90,8 @@ class ExpenseMapper @Inject constructor() {
         }
     }
 }
-
 @Keep
-data class ExpensesModel(val data:List<ExpenseItemModel>){
+data class ExpensesModel(val data: List<ExpenseItemModel>) {
     @Keep
     data class ExpenseItemModel(
         val amount: Double = 0.0,
@@ -101,10 +105,10 @@ data class ExpensesModel(val data:List<ExpenseItemModel>){
         val locallyEntered: Boolean = false
     ){
         fun currencyIcon(): String{
-            return  if(currency.equals("USD",true)) "$" else "₹"
+            return if (currency.equals("USD",true)) "$" else "₹"
         }
         fun paymentMethodUi(): String{
-            return paymentMethod.split("_").joinToString(" ")
+            return paymentMethod.split("_").joinToString(" ").capitaliseEachWord()
         }
         fun getTime(): String{
             return timestamp.toDateString(expectedFormat = DateFormats.TIME_12H_AM_PM)
@@ -113,6 +117,69 @@ data class ExpensesModel(val data:List<ExpenseItemModel>){
         fun getDate(): String{
             return timestamp.toDateString(expectedFormat = DateFormats.DD_MM_YYYY_SLASH)
         }
+
+        fun amountInINR(): Double {
+            return if (currency.equals("USD", true)) amount * 85 else amount
+        }
+    }
+
+    fun getTodayExpenses(): Double {
+        val todayCal = Calendar.getInstance()
+        val filtered = data.filter {
+            val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault())
+            sdf.timeZone = TimeZone.getTimeZone("UTC")
+            val date = runCatching { sdf.parse(it.timestamp) }.getOrNull()
+            date?.let {
+                val cal = Calendar.getInstance().apply { time = date }
+                cal.get(Calendar.YEAR) == todayCal.get(Calendar.YEAR) &&
+                        cal.get(Calendar.DAY_OF_YEAR) == todayCal.get(Calendar.DAY_OF_YEAR)
+            } ?: false
+        }
+        Timber.d("Today expenses picked: ${filtered.map { it.id to it.amountInINR() }}")
+        return filtered.sumOf { it.amountInINR() }
+    }
+
+    fun groupByCategory(): List<Pair<String, Double>> {
+        return data
+            .flatMap { expense -> expense.category.map { cat -> cat to expense.amountInINR() } }
+            .groupBy({ it.first }, { it.second })
+            .map {
+                Timber.d("Category '${it.key}' items: ${it.value}")
+                it.key to it.value.sum()
+            }
+    }
+
+    fun groupByPaymentMethod(): List<Pair<String, Double>> {
+        return data
+            .groupBy({ it.paymentMethodUi() }, { it.amountInINR() })
+            .map {
+                Timber.d("Payment method '${it.key}' items: ${it.value}")
+                it.key to it.value.sum()
+            }
+    }
+
+    fun top5MostExpensivePurchases(): List<Double> {
+        val sorted = data.map { it.amountInINR() }
+            .sortedDescending()
+            .take(5)
+        Timber.d("Top 5 expensive purchases: $sorted")
+        return sorted
+    }
+
+    fun groupByMonth(): List<Pair<String, Double>> {
+        val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault())
+        sdf.timeZone = TimeZone.getTimeZone("UTC")
+        val monthFormat = SimpleDateFormat("MMMM-yyyy", Locale.getDefault())
+
+        return data.mapNotNull { expense ->
+            val date = runCatching { sdf.parse(expense.timestamp) }.getOrNull()
+            date?.let { monthFormat.format(it) to expense.amountInINR() }
+        }.groupBy({ it.first }, { it.second })
+            .map {
+                Timber.d("Month '${it.key}' items: ${it.value}")
+                it.key to it.value.sum()
+            }
     }
 }
+
 

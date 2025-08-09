@@ -37,7 +37,7 @@ import com.expense.tracker.ui.core.appTypography
 
 @Preview
 @Composable
-fun ExpensesBottomNavBar(
+fun DashboardBottomNavBar(
     modifier: Modifier = Modifier,
     tabs: List<DashboardTab> = DashboardTab.entries,
     selectedTab: DashboardTab = DashboardTab.MyExpenses,

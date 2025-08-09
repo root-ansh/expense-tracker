@@ -30,7 +30,7 @@ import com.expense.tracker.commons.components.AppBottomSheets
 import com.expense.tracker.commons.components.HandleAppBottomSheet
 import com.expense.tracker.ui.core.ExpenseTrackerSharedViewmodel
 import com.expense.tracker.ui.features.dashboard.components.DashboardTab
-import com.expense.tracker.ui.features.dashboard.components.ExpensesBottomNavBar
+import com.expense.tracker.ui.features.dashboard.components.DashboardBottomNavBar
 import com.expense.tracker.ui.features.dashboard.intents.DashboardUIIntent
 import com.expense.tracker.ui.features.dashboard.states.DashboardState
 import com.expense.tracker.ui.features.dashboard.viewmodels.DashboardViewModel
@@ -112,7 +112,7 @@ fun DashboardUI(
             .fillMaxWidth()
             .align(Alignment.BottomCenter)
             .padding(48.dp)) {
-            ExpensesBottomNavBar(
+            DashboardBottomNavBar(
                 modifier = Modifier,
                 selectedTab = selectedTab,
                 tabs = tabs,

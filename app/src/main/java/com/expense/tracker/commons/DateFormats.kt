@@ -29,7 +29,7 @@ fun Date.toFormattedString(pattern:String=FORMAT_DATE_N_TIME_ISO1):String{
     return date
 }
 
-fun String.toDate(currentFormat: String): Date? {
+fun String.toDate(currentFormat: String = FORMAT_DATE_N_TIME_ISO1): Date? {
     val  date = runCatching { SimpleDateFormat(currentFormat, appLocale()).parse(this) }
         .getOrElse {
             it.printStackTrace()
