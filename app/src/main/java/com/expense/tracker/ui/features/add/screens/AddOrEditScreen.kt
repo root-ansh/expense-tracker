@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.navigation.NavHostController
 import com.expense.tracker.commons.LifecycleOwnerEvents
+import com.expense.tracker.commons.capitaliseEachWord
 import com.expense.tracker.commons.components.AppBottomSheets
 import com.expense.tracker.commons.components.CommonFullScreenLoader
 import com.expense.tracker.commons.components.HandleAppBottomSheet
@@ -156,7 +157,7 @@ fun AddOrEditScreenUI(
                 modifier = Modifier.clickable{back.invoke()}
             )
             Text(
-                text = title,
+                text = title.capitaliseEachWord(),
                 style = typography.titleLarge,
                 modifier = Modifier.weight(1f)
             )
