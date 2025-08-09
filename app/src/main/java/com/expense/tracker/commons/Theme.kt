@@ -55,6 +55,8 @@ data class AppColors(
     val iconWhite: Color = Color(0xFFFFFFFF),
     val scrimV0: Color = Color(0xCC020E28),
     val containerWhite: Color = Color(0xFFFFFFFF),
+    val barSurface: Color = Color(0xFFB3FFD7),
+    val barOutline:Color = Color(0xFFDCFBE9),
     val sectionGradientV1: List<Color> = listOf(Color(0xFFD1AEFE), Color(0xFF47CEFF)),
     val sectionGradientV2: List<Color> = listOf(Color(0xFFE8F1FF), Color(0xFFFFFFFF)),
     val bannerGradientV1: List<Color> = listOf(Color(0xFFDCFBE9), Color(0xFFB3FFD7)),
@@ -261,7 +263,7 @@ private fun AppTypography.toMaterialTypography(): Typography {
 
 
 @Composable
-fun ExpenseTrackerTheme(
+fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
