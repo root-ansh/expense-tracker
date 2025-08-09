@@ -5,10 +5,13 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.expense.tracker.ui.ExpenseTrackerSharedViewmodel
-import com.expense.tracker.ui.screens.AddOrEditScreen
-import com.expense.tracker.ui.screens.DashboardScreen
-import com.expense.tracker.ui.screens.PreviewExpenseScreen
+import com.expense.tracker.commons.popSlideInWithFade
+import com.expense.tracker.commons.popSlideOutWithFade
+import com.expense.tracker.commons.slideInWithFade
+import com.expense.tracker.commons.slideOutWithFade
+import com.expense.tracker.ui.features.add.AddOrEditScreen
+import com.expense.tracker.ui.features.dashboard.screens.DashboardScreen
+import com.expense.tracker.ui.features.preview.PreviewExpenseScreen
 
 @Composable
 fun RootNavigationGraph(

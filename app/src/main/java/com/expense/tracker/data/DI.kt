@@ -6,6 +6,17 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.expense.tracker.commons.AppUtils
+import com.expense.tracker.data.cache.cache_source.AppGeneratedExpenseCache
+import com.expense.tracker.data.cache.impl.AppGeneratedExpenseCacheImpl
+import com.expense.tracker.data.cache.entity.AppGeneratedExpenseEntity
+import com.expense.tracker.data.cache.dao.AppGeneratedExpensesDao
+import com.expense.tracker.data.cache.dao.ExpenseRemoteCacheDao
+import com.expense.tracker.data.cache.entity.ExpenseRemoteCacheEntity
+import com.expense.tracker.data.cache.cache_source.ExpensesRemoteCache
+import com.expense.tracker.data.cache.impl.ExpensesRemoteCacheImpl
+import com.expense.tracker.data.remote.service.ExpenseApi
+import com.expense.tracker.data.remote.remote.ExpenseRemote
+import com.expense.tracker.data.remote.impl.ExpenseRemoteImpl
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dagger.Module

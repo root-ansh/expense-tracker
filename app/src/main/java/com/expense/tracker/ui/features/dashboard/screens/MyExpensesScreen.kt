@@ -1,4 +1,4 @@
-package com.expense.tracker.ui.screens
+package com.expense.tracker.ui.features.dashboard.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import com.expense.tracker.ui.ExpenseTrackerSharedViewmodel
+import com.expense.tracker.ui.core.ExpenseTrackerSharedViewmodel
 import com.expense.tracker.ui.core.appColors
 
 @Composable

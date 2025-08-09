@@ -1,9 +1,9 @@
-package com.expense.tracker.ui.screens
+package com.expense.tracker.ui.features.preview
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
-import com.expense.tracker.ui.ExpenseTrackerSharedViewmodel
+import com.expense.tracker.ui.core.ExpenseTrackerSharedViewmodel
 
 @Composable
 fun PreviewExpenseScreen(

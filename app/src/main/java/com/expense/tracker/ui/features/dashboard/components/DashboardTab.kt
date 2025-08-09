@@ -1,4 +1,4 @@
-package com.expense.tracker.ui.screens
+package com.expense.tracker.ui.features.dashboard.components
 
 import androidx.annotation.Keep
 import androidx.compose.material.icons.Icons

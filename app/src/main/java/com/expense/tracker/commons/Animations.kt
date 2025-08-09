@@ -1,4 +1,4 @@
-package com.expense.tracker.ui.core
+package com.expense.tracker.commons
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween

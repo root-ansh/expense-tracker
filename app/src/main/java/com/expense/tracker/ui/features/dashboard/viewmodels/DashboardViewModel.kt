@@ -1,13 +1,14 @@
-package com.expense.tracker.ui
+package com.expense.tracker.ui.features.dashboard.viewmodels
 
-import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.expense.tracker.commons.FailureInfo
 import com.expense.tracker.commons.extractFailureInfo
-import com.expense.tracker.data.ExpenseListUseCase
-import com.expense.tracker.data.ExpensesModel
-import com.expense.tracker.data.ManageAppGeneratedExpenseUseCase
+import com.expense.tracker.data.usecase.ExpenseListUseCase
+import com.expense.tracker.data.usecase.ExpensesModel
+import com.expense.tracker.data.usecase.ManageAppGeneratedExpenseUseCase
+import com.expense.tracker.commons.LifecycleOwnerEvents
+import com.expense.tracker.ui.features.dashboard.intents.DashboardUIIntent
+import com.expense.tracker.ui.features.dashboard.states.DashboardState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -19,9 +20,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
-@HiltViewModel
-class ExpenseTrackerSharedViewmodel @Inject constructor() : ViewModel()
 
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
@@ -82,24 +80,3 @@ class DashboardViewModel @Inject constructor(
         }
     }
 }
-
-sealed interface DashboardUIIntent {
-    class GetALLExpenses : DashboardUIIntent
-    class AddNew: DashboardUIIntent
-    class ViewExpense: DashboardUIIntent
-    class DeleteExpense: DashboardUIIntent
-    class OpenPreview: DashboardUIIntent
-}
-sealed interface LifecycleOwnerEvents{
-    data class ShowError(val info : FailureInfo): LifecycleOwnerEvents
-    data object DoNothing : LifecycleOwnerEvents
-    data class NavigateToComposable(val route: String):LifecycleOwnerEvents
-    data class ShowToast(val resId: Int, val duration: Int = Toast.LENGTH_SHORT) : LifecycleOwnerEvents
-
-}
-data class DashboardState(
-    val allExpenses: ExpensesModel? = null,
-    val historyScreenSelectedDate: String = "",
-    val isLoading: Boolean = false
-)
-

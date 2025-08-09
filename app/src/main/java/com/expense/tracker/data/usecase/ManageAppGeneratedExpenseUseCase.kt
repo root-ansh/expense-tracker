@@ -1,5 +1,7 @@
-package com.expense.tracker.data
+package com.expense.tracker.data.usecase
 
+import com.expense.tracker.data.cache.cache_source.AppGeneratedExpenseCache
+import com.expense.tracker.data.cache.entity.AppGeneratedExpenseEntity
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.util.UUID
@@ -33,7 +35,9 @@ class AppGenExpenseMapper @Inject constructor() {
             currency = model.currency,
             notes = model.notes,
             paymentMethod = model.paymentMethod,
-            timestamp = model.timestamp.ifBlank { System.currentTimeMillis().toString() },//todo utc format
+            timestamp = model.timestamp.ifBlank {
+                System.currentTimeMillis().toString()
+            },//todo utc format
             locallyEntered = model.locallyEntered
         )
     }

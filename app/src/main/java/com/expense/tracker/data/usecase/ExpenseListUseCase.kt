@@ -1,6 +1,11 @@
-package com.expense.tracker.data
+package com.expense.tracker.data.usecase
 
 import androidx.annotation.Keep
+import com.expense.tracker.data.remote.dto.ExpenseDTO
+import com.expense.tracker.data.remote.remote.ExpenseRemote
+import com.expense.tracker.data.cache.entity.ExpenseRemoteCacheEntity
+import com.expense.tracker.data.cache.cache_source.ExpensesRemoteCache
+import com.expense.tracker.data.cache.cache_source.AppGeneratedExpenseCache
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import timber.log.Timber
@@ -59,16 +64,16 @@ class ExpenseMapper @Inject constructor() {
             })
     }
     fun dtoToEntity( dto: ExpenseDTO): ExpenseRemoteCacheEntity? {
-        return kotlin.runCatching {
+        return runCatching {
             val json = Gson().toJson(dto).orEmpty()
-            ExpenseRemoteCacheEntity( dtoJson = json)
+            ExpenseRemoteCacheEntity(dtoJson = json)
         }.getOrElse {
             it.printStackTrace()
             null
         }
     }
     fun entityToDto(entity: ExpenseRemoteCacheEntity?): ExpenseDTO?{
-        return kotlin.runCatching {
+        return runCatching {
             val type = object : TypeToken<ExpenseDTO>() {}.type
             val dto: ExpenseDTO = Gson().fromJson(entity?.dtoJson,type)
             dto
