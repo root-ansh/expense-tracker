@@ -7,6 +7,7 @@ appinfo-versionCode = "1"
 appinfo-versionName = "1.0.0"
 appinfo-jvm = "17"
 agp = "8.11.0"
+charty = "2.1.0-beta03.4"
 coilCompose = "3.3.0"
 hazeAndroid = "1.6.9"
 kotlin = "2.1.0"
@@ -29,6 +30,7 @@ gson = "2.10.1"
 jsoup = "1.13.1"
 glide = "4.16.0"
 timber = "5.0.1"
+vico = "2.1.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -37,6 +39,7 @@ androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref =
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "roomRuntime" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "roomRuntime" }
 androidx-room-testing = { module = "androidx.room:room-testing", version.ref = "roomRuntime" }
+charty = { module = "com.himanshoe:charty", version.ref = "charty" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilCompose" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coilCompose" }
 haze-android = { module = "dev.chrisbanes.haze:haze-android", version.ref = "hazeAndroid" }
@@ -68,6 +71,9 @@ com-github-bumptech-glide-compiler = { group = "com.github.bumptech.glide", name
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
+vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version.ref = "vico" }
+vico-compose-m2 = { group = "com.patrykandpatrick.vico", name = "compose-m2", version.ref = "vico" }
+vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version.ref = "vico" }
 
 [plugins]
 com-android-application = { id = "com.android.application", version.ref = "agp" }

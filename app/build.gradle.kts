@@ -109,6 +109,8 @@ dependencies {
 
     //misc: timber logger, charts ui lib
     implementation(libs.timber)
-    implementation(libs.mpandroidchart)
+
+    implementation(libs.charty)
+
 
 }
