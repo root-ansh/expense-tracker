@@ -52,48 +52,9 @@ import kotlinx.coroutines.flow.collectLatest
 import timber.log.Timber
 
 
-@Composable
-fun ReportsScreen(
-    navController: NavHostController,
-    sharedViewmodel: ExpenseTrackerSharedViewmodel,
-    dashboardViewModel: DashboardViewModel = hiltViewModel<DashboardViewModel>()
-) {
-    val lifeCycleOwner = LocalLifecycleOwner.current
-    val context = LocalContext.current
-    val activity = LocalActivity.current
-    val bottomSheetState = remember { mutableStateOf<AppBottomSheets?>(null) }
-    val uiState by dashboardViewModel.uiState.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
-
-    LaunchedEffect(Unit) {
-        dashboardViewModel.ownerEvents.flowWithLifecycle(lifeCycleOwner.lifecycle).collectLatest{
-            Timber.tag("check").d(message = "event = $it")
-            bottomSheetState.value = null
-            when(it){
-                is LifecycleOwnerEvents.NavigateToComposable -> navController.navigate(it.route)
-                is LifecycleOwnerEvents.ShowToast -> Toast.makeText(context,context.getString(it.resId),it.duration).show()
-                is LifecycleOwnerEvents.ShowError -> bottomSheetState.value = AppBottomSheets.ErrorBottomSheet(it.info)
-                LifecycleOwnerEvents.DoNothing -> {}
-            }
-        }
-    }
-    LaunchedEffect(Unit) {
-        dashboardViewModel.handleIntent(DashboardUIIntent.GetALLExpenses())
-    }
-
-    ReportsScreenUI(state = uiState,clicks = {it: DashboardUIIntent -> dashboardViewModel.handleIntent(it)})
-    bottomSheetState.value?.let {
-        HandleAppBottomSheet(
-            sheetType = it,
-            onDismiss = { bottomSheetState.value = null },
-        )
-    }
-
-}
-
 @Preview(showSystemUi = true)
 @Composable
-fun ReportsScreenUI(state: DashboardState = DashboardState(), clicks: (DashboardUIIntent) -> Unit = {}) {
+fun ReportsScreen(state: DashboardState = DashboardState(), clicks: (DashboardUIIntent) -> Unit = {}) {
     val colors = MaterialTheme.appColors
     Box(Modifier.fillMaxWidth()){
         Card(

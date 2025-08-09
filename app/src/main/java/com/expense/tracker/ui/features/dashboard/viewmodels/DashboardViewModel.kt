@@ -38,7 +38,7 @@ class DashboardViewModel @Inject constructor(
             is DashboardUIIntent.GetALLExpenses -> {getAllCachedExpensesAndEmit()}
             is DashboardUIIntent.AddNew -> {
                 viewModelScope.launch {
-                    manageGeneratedExpenseUseCase.addOrUpdateExpense(ExpensesModel.ExpenseItemModel(200.0,"file://lalala.jpg",listOf("default")))
+                    manageGeneratedExpenseUseCase.addOrUpdateExpense(ExpensesModel.ExpenseItemModel(200.0,"file://lalala.jpg",listOf("-")))
                     getAllCachedExpensesAndEmit(true)
                 }
             }
@@ -51,6 +51,7 @@ class DashboardViewModel @Inject constructor(
             }
             is DashboardUIIntent.OpenPreview -> TODO()
             is DashboardUIIntent.ViewExpense -> TODO()
+            is DashboardUIIntent.ShowDateChooser -> TODO()
         }
     }
 

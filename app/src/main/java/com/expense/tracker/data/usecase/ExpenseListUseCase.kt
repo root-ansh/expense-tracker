@@ -1,6 +1,8 @@
 package com.expense.tracker.data.usecase
 
 import androidx.annotation.Keep
+import com.expense.tracker.commons.DateFormats
+import com.expense.tracker.commons.toDateString
 import com.expense.tracker.data.remote.dto.ExpenseDTO
 import com.expense.tracker.data.remote.remote.ExpenseRemote
 import com.expense.tracker.data.cache.entity.ExpenseRemoteCacheEntity
@@ -97,6 +99,20 @@ data class ExpensesModel(val data:List<ExpenseItemModel>){
         val paymentMethod: String = "",
         val timestamp: String = "",
         val locallyEntered: Boolean = false
-    )
+    ){
+        fun currencyIcon(): String{
+            return  if(currency.equals("USD",true)) "$" else "₹"
+        }
+        fun paymentMethodUi(): String{
+            return paymentMethod.split("_").joinToString(" ")
+        }
+        fun getTime(): String{
+            return timestamp.toDateString(expectedFormat = DateFormats.TIME_12H_AM_PM)
+        }
+
+        fun getDate(): String{
+            return timestamp.toDateString(expectedFormat = DateFormats.DD_MM_YYYY_SLASH)
+        }
+    }
 }
 

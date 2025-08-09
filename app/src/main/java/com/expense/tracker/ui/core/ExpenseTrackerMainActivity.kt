@@ -20,7 +20,7 @@ class ExpenseTrackerMainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
 
-            AppTheme {
+            AppTheme(dynamicColor = false) {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     RootNavigationGraph(
                         windowPaddings = innerPadding,

@@ -4,6 +4,6 @@ import com.expense.tracker.data.usecase.ExpensesModel
 
 data class DashboardState(
     val allExpenses: ExpensesModel? = null,
-    val historyScreenSelectedDate: String = "",
+    val historyScreenSelectedDate: String = "Today",
     val isLoading: Boolean = false
 )

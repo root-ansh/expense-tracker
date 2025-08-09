@@ -1,168 +1,127 @@
 package com.expense.tracker.ui.features.dashboard.screens
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
+import android.widget.Toast
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInParent
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.flowWithLifecycle
 import androidx.navigation.NavHostController
-import com.expense.tracker.ui.core.appColors
-import com.expense.tracker.ui.core.appTypography
+import com.expense.tracker.commons.LifecycleOwnerEvents
+import com.expense.tracker.commons.components.AppBottomSheets
+import com.expense.tracker.commons.components.HandleAppBottomSheet
 import com.expense.tracker.ui.core.ExpenseTrackerSharedViewmodel
 import com.expense.tracker.ui.features.dashboard.components.DashboardTab
+import com.expense.tracker.ui.features.dashboard.components.ExpensesBottomNavBar
+import com.expense.tracker.ui.features.dashboard.intents.DashboardUIIntent
+import com.expense.tracker.ui.features.dashboard.states.DashboardState
+import com.expense.tracker.ui.features.dashboard.viewmodels.DashboardViewModel
+import kotlinx.coroutines.flow.collectLatest
+import timber.log.Timber
 
 @Composable
 fun DashboardScreen(
     onBackPressed: () -> Boolean,
     windowPaddings: PaddingValues,
     navController: NavHostController,
-    commonViewModel: ExpenseTrackerSharedViewmodel
+    commonViewModel: ExpenseTrackerSharedViewmodel,
+    dashboardViewModel: DashboardViewModel = hiltViewModel<DashboardViewModel>()
 ) {
+    val lifeCycleOwner = LocalLifecycleOwner.current
+    val context = LocalContext.current
+    val activity = LocalActivity.current
+    val bottomSheetState = remember { mutableStateOf<AppBottomSheets?>(null) }
+    val uiState by dashboardViewModel.uiState.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        dashboardViewModel.ownerEvents.flowWithLifecycle(lifeCycleOwner.lifecycle).collectLatest{
+            Timber.tag("check").d(message = "event = $it")
+            bottomSheetState.value = null
+            when(it){
+                is LifecycleOwnerEvents.NavigateToComposable -> navController.navigate(it.route)
+                is LifecycleOwnerEvents.ShowToast -> Toast.makeText(context,context.getString(it.resId),it.duration).show()
+                is LifecycleOwnerEvents.ShowError -> bottomSheetState.value = AppBottomSheets.ErrorBottomSheet(it.info)
+                LifecycleOwnerEvents.DoNothing -> {}
+            }
+        }
+    }
+    LaunchedEffect(Unit) {
+        dashboardViewModel.handleIntent(DashboardUIIntent.GetALLExpenses())
+    }
+
     val tabs =  listOf(DashboardTab.Reports, DashboardTab.MyExpenses)
     var selectedTab by rememberSaveable { mutableStateOf(tabs.first()) }
+    DashboardUI(
+        windowPaddings = windowPaddings,
+        selectedTab = selectedTab,
+        tabs = tabs,
+        state = uiState,
+        onTabSelected = { selectedTab = it },
+        clicks = {it: DashboardUIIntent -> dashboardViewModel.handleIntent(it)}
+    )
+    bottomSheetState.value?.let {
+        HandleAppBottomSheet(
+            sheetType = it,
+            onDismiss = { bottomSheetState.value = null },
+        )
+    }
 
+}
 
+@Composable
+fun DashboardUI(
+    windowPaddings: PaddingValues,
+    selectedTab: DashboardTab,
+    tabs: List<DashboardTab>,
+    state: DashboardState,
+    onTabSelected: (DashboardTab) -> Unit,
+    clicks:(DashboardUIIntent)-> Unit
+) {
     Box(modifier = Modifier
         .padding(windowPaddings)
         .fillMaxSize()) {
+
         Column(modifier = Modifier.fillMaxSize()) {
             when (selectedTab) {
-                DashboardTab.Reports -> ReportsScreen(navController,commonViewModel)
-                DashboardTab.MyExpenses -> MyExpensesScreen(navController,commonViewModel)
-                else -> ReportsScreen(navController,commonViewModel)
+                DashboardTab.Reports -> ReportsScreen(state,clicks)
+                DashboardTab.MyExpenses -> MyExpensesScreen(state,clicks)
+                else -> ReportsScreen(state,clicks)
             }
         }
 
-        Column(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(12.dp)) {
+        Column(Modifier
+            .fillMaxWidth()
+            .align(Alignment.BottomCenter)
+            .padding(48.dp)) {
             ExpensesBottomNavBar(
                 modifier = Modifier,
                 selectedTab = selectedTab,
                 tabs = tabs,
-                onTabSelected = { selectedTab = it }
+                onTabSelected = { onTabSelected(it)}
             )
         }
 
-
     }
-}
 
-
-
-@Preview
-@Composable
-fun ExpensesBottomNavBar(
-    modifier: Modifier = Modifier,
-    tabs: List<DashboardTab> = DashboardTab.entries,
-    selectedTab: DashboardTab = DashboardTab.MyExpenses,
-    onTabSelected: (DashboardTab) -> Unit = {}
-) {
-    val colors = MaterialTheme.appColors
-    val density = LocalDensity.current
-    val tabPositions = remember { mutableStateMapOf<Int, Int>() }
-    val tabWidths = remember { mutableStateMapOf<Int, Int>() }
-    val selectedIndex = tabs.indexOf(selectedTab)
-
-
-    val targetOffsetPx = tabPositions[selectedIndex] ?: 0
-    val targetWidthPx = tabWidths[selectedIndex] ?: 0
-
-    val targetOffsetDp = with(density) { targetOffsetPx.toDp() }
-    val rawWidthDp = with(density) { targetWidthPx.toDp() }
-    val targetWidthDp = (rawWidthDp ).coerceAtLeast(0.dp)
-
-    val animatedOffset by animateDpAsState(
-        targetValue = targetOffsetDp,
-        animationSpec = spring(dampingRatio = 0.7f, stiffness = 300f)
-    )
-    val animatedWidth by animateDpAsState(
-        targetValue = targetWidthDp,
-        animationSpec = spring(dampingRatio = 0.7f, stiffness = 300f)
-    )
-    val barInteraction = remember { MutableInteractionSource() }
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(64.dp)
-            .clip(RoundedCornerShape(50))
-            .background(colors.barOutline)
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .offset(x = animatedOffset)
-                .width(animatedWidth)
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(50))
-                .background(colors.barSurface)
-        )
-
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            tabs.forEachIndexed { index, tab ->
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clickable(onClick = { onTabSelected(tab) }, indication = null, interactionSource = barInteraction)
-                        .onGloballyPositioned { coords ->
-                            tabPositions[index] = coords.positionInParent().x.toInt()
-                            tabWidths[index] = coords.size.width
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = tab.icon,
-                            contentDescription = null,
-                            tint = if (tab == selectedTab) colors.alertSuccess else colors.textDarkV2
-                        )
-                        Text(
-                            text = tab.tabText,
-                            style = MaterialTheme.appTypography.labelSmall,
-                            color = if (tab == selectedTab) colors.alertSuccess else colors.textDarkV2
-                        )
-                    }
-                }
-            }
-        }
-    }
 }
 
 

@@ -126,7 +126,7 @@ data class AppColors(
     val pink: Color = Color(0xFFFFC0CB),
     val brown: Color = Color(0xFFA52A2A),
     val cyan: Color = Color(0xFF00FFFF),
-    val magenta: Color = Color(0xFFFF00FF),
+    val magenta: Color = Color(0xFFFF62FF),
     val transparent: Color = Color.Transparent,
     val white: Color = Color(0xFFFFFFFF),
     val starYellow: Color = Color(0xFFF1D500),

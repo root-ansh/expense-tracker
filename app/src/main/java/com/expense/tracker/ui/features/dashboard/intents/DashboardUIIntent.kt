@@ -6,4 +6,5 @@ sealed interface DashboardUIIntent {
     class ViewExpense: DashboardUIIntent
     class DeleteExpense: DashboardUIIntent
     class OpenPreview: DashboardUIIntent
+    class ShowDateChooser: DashboardUIIntent
 }
