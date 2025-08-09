@@ -137,7 +137,7 @@ object CacheDiModule {
 }
 
 
-@Database(entities = [ExpenseRemoteCacheEntity::class, AppGeneratedExpenseEntity::class], version = 1, exportSchema = false)
+@Database(entities = [ExpenseRemoteCacheEntity::class, AppGeneratedExpenseEntity::class], version = 2, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun expenseServerCacheDao(): ExpenseRemoteCacheDao
     abstract fun appGenExpenseDao(): AppGeneratedExpensesDao

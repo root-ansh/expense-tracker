@@ -10,6 +10,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,8 +25,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -81,7 +89,7 @@ fun ReportsScreen(
 
     LaunchedEffect(Unit) {
         dashboardViewModel.ownerEvents.flowWithLifecycle(lifeCycleOwner.lifecycle).collectLatest{
-            Timber.tag("check").d(message = "event = ${it.toString()}")
+            Timber.tag("check").d(message = "event = $it")
             bottomSheetState.value = null
             when(it){
                 is LifecycleOwnerEvents.NavigateToComposable -> navController.navigate(it.route)
@@ -105,9 +113,50 @@ fun ReportsScreen(
 
 }
 
-@Preview
+@Preview(showSystemUi = true)
 @Composable
 fun ReportsScreenUI(state: DashboardState = DashboardState(), clicks: (DashboardUIIntent) -> Unit = {}) {
+    val colors = MaterialTheme.appColors
+    Box(Modifier.fillMaxWidth()){
+        Card(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(horizontal = 12.dp, vertical = 24.dp)
+                .clip(CircleShape)
+                .size(48.dp).clickable{clicks.invoke(DashboardUIIntent.AddNew())},
+            shape = CircleShape,
+
+            colors = CardDefaults.cardColors(containerColor = colors.iconBlue)
+        ) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Icon(
+                    modifier = Modifier.size(32.dp),
+                    imageVector = Icons.Filled.Add,
+                    contentDescription = null,
+                    tint = colors.white
+                )
+            }
+        }
+        Card(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(horizontal = 12.dp, vertical = 24.dp)
+                .clip(CircleShape)
+                .size(48.dp).clickable{clicks.invoke(DashboardUIIntent.DeleteExpense())},
+            shape = CircleShape,
+
+            colors = CardDefaults.cardColors(containerColor = colors.iconBlue)
+        ) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Icon(
+                    modifier = Modifier.size(24.dp),
+                    imageVector = Icons.Filled.Delete,
+                    contentDescription = null,
+                    tint = colors.white
+                )
+            }
+        }
+    }
     ReportsScreenLoader(isVisible = state.isLoading)
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),

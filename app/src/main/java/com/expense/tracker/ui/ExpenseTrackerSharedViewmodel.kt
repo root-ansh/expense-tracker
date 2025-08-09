@@ -7,6 +7,7 @@ import com.expense.tracker.commons.FailureInfo
 import com.expense.tracker.commons.extractFailureInfo
 import com.expense.tracker.data.ExpenseListUseCase
 import com.expense.tracker.data.ExpensesModel
+import com.expense.tracker.data.ManageAppGeneratedExpenseUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -24,7 +25,8 @@ class ExpenseTrackerSharedViewmodel @Inject constructor() : ViewModel()
 
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
-    private val expenseListUseCase: ExpenseListUseCase
+    private val expenseListUseCase: ExpenseListUseCase,
+    private val manageGeneratedExpenseUseCase: ManageAppGeneratedExpenseUseCase
 ): ViewModel(){
 
     private val _uiState = MutableStateFlow(DashboardState())
@@ -36,19 +38,31 @@ class DashboardViewModel @Inject constructor(
     fun handleIntent(intent: DashboardUIIntent) {
         when (intent) {
             is DashboardUIIntent.GetALLExpenses -> {getAllCachedExpensesAndEmit()}
-            is DashboardUIIntent.AddNew -> TODO()
-            is DashboardUIIntent.DeleteExpense -> TODO()
+            is DashboardUIIntent.AddNew -> {
+                viewModelScope.launch {
+                    manageGeneratedExpenseUseCase.addOrUpdateExpense(ExpensesModel.ExpenseItemModel(200.0,"file://lalala.jpg",listOf("default")))
+                    getAllCachedExpensesAndEmit(true)
+                }
+            }
+            is DashboardUIIntent.DeleteExpense -> {
+                viewModelScope.launch {
+                    val model = _uiState.value.allExpenses?.data?.firstOrNull()!!
+                    manageGeneratedExpenseUseCase.removeExpenseById(model.id)
+                    getAllCachedExpensesAndEmit(true)
+                }
+            }
             is DashboardUIIntent.OpenPreview -> TODO()
+            is DashboardUIIntent.ViewExpense -> TODO()
         }
     }
 
-    private fun getAllCachedExpensesAndEmit() {
+    private fun getAllCachedExpensesAndEmit(cacheOnly: Boolean = false) {
         viewModelScope.launch {
             runCatching<Unit> {
                 //show cached first
                 val cached = expenseListUseCase.getAllExpensesCached()
                 _uiState.update { it.copy(allExpenses = cached, isLoading = false) }
-                getAllLiveExpensesAndEmit()
+                if(!cacheOnly)getAllLiveExpensesAndEmit()
             }.getOrElse {
                 _ownerEvents.emit(LifecycleOwnerEvents.ShowError(it.extractFailureInfo()))
             }
@@ -60,7 +74,7 @@ class DashboardViewModel @Inject constructor(
         runCatching {
             val resp = expenseListUseCase.getAllExpenses()
             _uiState.update { it.copy(isLoading = true) }
-            delay(2000)
+            delay(200)
             _uiState.update { it.copy(allExpenses = resp, isLoading = false) }
             _ownerEvents.emit(LifecycleOwnerEvents.DoNothing)
         }.getOrElse {
@@ -72,6 +86,7 @@ class DashboardViewModel @Inject constructor(
 sealed interface DashboardUIIntent {
     class GetALLExpenses : DashboardUIIntent
     class AddNew: DashboardUIIntent
+    class ViewExpense: DashboardUIIntent
     class DeleteExpense: DashboardUIIntent
     class OpenPreview: DashboardUIIntent
 }

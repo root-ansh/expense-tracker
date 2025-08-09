@@ -33,7 +33,7 @@ class AppGenExpenseMapper @Inject constructor() {
             currency = model.currency,
             notes = model.notes,
             paymentMethod = model.paymentMethod,
-            timestamp = model.timestamp.ifBlank { System.currentTimeMillis().toString() },
+            timestamp = model.timestamp.ifBlank { System.currentTimeMillis().toString() },//todo utc format
             locallyEntered = model.locallyEntered
         )
     }

@@ -57,7 +57,7 @@ fun DashboardScreen(
 ) {
     val tabs =  listOf(DashboardTab.Reports, DashboardTab.MyExpenses)
     var selectedTab by rememberSaveable { mutableStateOf(tabs.first()) }
-    val colors = MaterialTheme.appColors
+
 
     Box(modifier = Modifier
         .padding(windowPaddings)
@@ -71,17 +71,6 @@ fun DashboardScreen(
         }
 
         Column(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(12.dp)) {
-            Card(modifier = Modifier.align(Alignment.End).padding(horizontal = 0.dp, vertical = 24.dp).size(48.dp), shape = CircleShape, colors = CardDefaults.cardColors(containerColor = colors.stateActive)) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center){
-                    Icon(
-                        modifier = Modifier.size(32.dp),
-                        imageVector = Icons.Filled.Add,
-                        contentDescription = null,
-                        tint = colors.white
-                    )
-                }
-            }
-
             ExpensesBottomNavBar(
                 modifier = Modifier,
                 selectedTab = selectedTab,

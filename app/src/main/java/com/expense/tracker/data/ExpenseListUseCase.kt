@@ -3,6 +3,7 @@ package com.expense.tracker.data
 import androidx.annotation.Keep
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import timber.log.Timber
 import javax.inject.Inject
 
 class ExpenseListUseCase @Inject constructor(
@@ -21,6 +22,7 @@ class ExpenseListUseCase @Inject constructor(
 
     suspend fun getAllExpensesCached(): ExpensesModel?{
         val userGenerated = getAllGeneratedExpensesCached()
+        Timber.tag("check").d("user generated = $userGenerated")
         val cache =  remoteCache.getUserExpenses()
         val dto = expenseMapper.entityToDto(cache)
         val model = expenseMapper.dtoToUiModel(dto)
