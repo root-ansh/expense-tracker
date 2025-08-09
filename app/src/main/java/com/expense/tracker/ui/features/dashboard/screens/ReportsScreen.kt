@@ -49,31 +49,28 @@ fun ReportsScreen(state: DashboardState = DashboardState(), clicks: (DashboardUI
         item {
             Column {
                 Text("today")
-                Text(state.allExpenses?.getTodayExpenses()?.formattedAsAmount("$").orEmpty())
+                Text(state.todayExpenses.formattedAsAmount("$").orEmpty())
             }
         }
 
         item {
             Column {
                 Text("category wise usage")
-                Text(state.allExpenses?.groupByCategory()
-                    ?.map { it.first to it.second.formattedAsAmount("₹") }?.toString().orEmpty()
+                Text(state.categoryGrouped.map { it.first to it.second.formattedAsAmount("₹") }?.toString().orEmpty()
                 )
             }
         }
         item {
             Column {
                 Text("Most Used Payment Method")
-                Text(state.allExpenses?.groupByPaymentMethod()
-                    ?.map { it.first to it.second.formattedAsAmount("₹") }?.toString().orEmpty()
+                Text(state.paymentGrouped.map { it.first to it.second.formattedAsAmount("₹") }?.toString().orEmpty()
                 )
             }
         }
         item {
             Column {
                 Text("MonthWise usage")
-                Text(state.allExpenses?.groupByMonth()
-                    ?.map { it.first to it.second.formattedAsAmount("₹") }?.toString().orEmpty()
+                Text(state.monthGrouped.map { it.first to it.second.formattedAsAmount("₹") }?.toString().orEmpty()
                 )
             }
         }
@@ -81,7 +78,7 @@ fun ReportsScreen(state: DashboardState = DashboardState(), clicks: (DashboardUI
         item {
             Column {
                 Text("Top 5 Most Expensive purchases")
-                Text(state.allExpenses?.top5MostExpensivePurchases()?.map { it.formattedAsAmount() }?.toString().orEmpty())
+                Text(state.top5MostExpensivePurchases.map { it.formattedAsAmount() }?.toString().orEmpty())
             }
         }
     }

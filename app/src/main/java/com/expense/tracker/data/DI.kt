@@ -35,6 +35,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
+//todo : backedn : remove image from 50% ,small amount size
 
 @Module
 @InstallIn(SingletonComponent::class)

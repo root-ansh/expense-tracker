@@ -1,5 +1,6 @@
 package com.expense.tracker.ui.features.add.states
 
+import com.expense.tracker.commons.formattedAsAmount
 import com.expense.tracker.data.usecase.ExpensesModel
 
 data class AddExpenseState(
@@ -25,4 +26,13 @@ data class AddExpenseState(
         timestamp = timeStamp,
         locallyEntered = true
     )
+
+
+
+    fun todayAmount(old: Double?): String{
+        val amtDouble = amount.toDoubleOrNull()?:0.0
+        val amountINR = if (currency.equals("$", true)) amtDouble * 85 else amtDouble
+        val total = amountINR+(old?:0.0)
+        return if(total<1) "" else total.formattedAsAmount()
+    }
 }

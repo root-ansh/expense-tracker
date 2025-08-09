@@ -41,7 +41,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -53,6 +58,7 @@ import com.expense.tracker.commons.LifecycleOwnerEvents
 import com.expense.tracker.commons.components.AppBottomSheets
 import com.expense.tracker.commons.components.CommonFullScreenLoader
 import com.expense.tracker.commons.components.HandleAppBottomSheet
+import com.expense.tracker.data.usecase.ExpensesModel
 import com.expense.tracker.ui.core.ExpenseTrackerSharedViewmodel
 import com.expense.tracker.ui.core.appColors
 import com.expense.tracker.ui.core.appTypography
@@ -107,6 +113,7 @@ fun AddOrEditScreen(
         title = if (commonViewModel.selectedExpense!=null ) "Update Your Expense" else "Add new expense",
         button = if (commonViewModel.selectedExpense!=null ) "Update" else "Submit",
         state = uiState,
+        todayExpenses = commonViewModel.dashboardResp?.todayExpenses,
         clicks = {it: AddExpenseUIIntent -> addExpenseViewModel.handleIntent(it)},
         back = customBackPress
     )
@@ -123,6 +130,7 @@ fun AddOrEditScreen(
 fun AddOrEditScreenUI(
     title:String = "Add new",
     button:String = "Submit",
+    todayExpenses: Double? = 50.5,
     windowPaddings: PaddingValues = PaddingValues(0.dp),
     state: AddExpenseState = AddExpenseState(),
     clicks: (AddExpenseUIIntent) -> Unit = {},
@@ -153,6 +161,19 @@ fun AddOrEditScreenUI(
                 modifier = Modifier.weight(1f)
             )
         }
+        val text = buildAnnotatedString {
+
+            val amount = state.todayAmount(todayExpenses)
+            if (amount.isNotBlank()) append("Total Amount Spent Today : ")
+            withStyle(style = SpanStyle(fontWeight = FontWeight.ExtraBold, color = colors.primary)){
+                append(amount)
+            }
+
+        }
+        Text(
+            text = text,
+            style = typography.bodySmall
+        )
         OutlinedTextField(
             value = state.title,
             onValueChange = { clicks(AddExpenseUIIntent.TitleChanged(it)) },
@@ -263,7 +284,7 @@ fun AddOrEditScreenUI(
                 style = typography.bodySmall,
                 modifier = Modifier.weight(1f)
             )
-            Button(onClick = { clicks(AddExpenseUIIntent.SelectFileClicked) }) {
+            Button(onClick = { clicks(AddExpenseUIIntent.SelectFileClicked) }, colors = ButtonDefaults.buttonColors(containerColor = colors.barSurface, contentColor = colors.black)) {
                 Text("Select File", style = typography.titleXS)
             }
             if(state.selectedFileName.isNotBlank()){

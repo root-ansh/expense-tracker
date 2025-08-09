@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.collections.orEmpty
 
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
@@ -63,8 +64,15 @@ class DashboardViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching<Unit> {
                 //show cached first
+                _uiState.update { it.copy(isLoading = true) }
                 val cached = expenseListUseCase.getAllExpensesCached()
-                _uiState.update { it.copy(allExpenses = cached, isLoading = false) }
+                val today = cached?.getTodayExpenses()?:0.0
+                val cat = cached?.groupByCategory().orEmpty()
+                val pay = cached?.groupByPaymentMethod().orEmpty()
+                val mon = cached?.groupByMonth().orEmpty()
+                val top = cached?.top5MostExpensivePurchases().orEmpty()
+
+                _uiState.update { it.copy(allExpenses = cached, todayExpenses = today, categoryGrouped = cat, paymentGrouped = pay, monthGrouped = mon, top5MostExpensivePurchases = top, isLoading = false) }
                 if(!cacheOnly)getAllLiveExpensesAndEmit()
             }.getOrElse {
                 _ownerEvents.emit(LifecycleOwnerEvents.ShowError(it.extractFailureInfo()))
@@ -77,8 +85,12 @@ class DashboardViewModel @Inject constructor(
         runCatching {
             val resp = expenseListUseCase.getAllExpenses()
             _uiState.update { it.copy(isLoading = true) }
-            delay(200)
-            _uiState.update { it.copy(allExpenses = resp, isLoading = false) }
+            val today = resp?.getTodayExpenses()?:0.0
+            val cat = resp?.groupByCategory().orEmpty()
+            val pay = resp?.groupByPaymentMethod().orEmpty()
+            val mon = resp?.groupByMonth().orEmpty()
+            val top = resp?.top5MostExpensivePurchases().orEmpty()
+            _uiState.update { it.copy(allExpenses = resp,todayExpenses = today, categoryGrouped = cat, paymentGrouped = pay, monthGrouped = mon, top5MostExpensivePurchases = top, isLoading = false) }
             _ownerEvents.emit(LifecycleOwnerEvents.DoNothing)
         }.getOrElse {
             _ownerEvents.emit(LifecycleOwnerEvents.ShowError(it.extractFailureInfo()))
