@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -36,14 +35,14 @@ class DashboardViewModel @Inject constructor(
 
     fun handleIntent(intent: DashboardUIIntent) {
         when (intent) {
-            is DashboardUIIntent.GetALLExpenses -> {getAllExpensesAndEmit()}
+            is DashboardUIIntent.GetALLExpenses -> {getAllCachedExpensesAndEmit()}
             is DashboardUIIntent.AddNew -> TODO()
             is DashboardUIIntent.DeleteExpense -> TODO()
             is DashboardUIIntent.OpenPreview -> TODO()
         }
     }
 
-    private fun getAllExpensesAndEmit() {
+    private fun getAllCachedExpensesAndEmit() {
         viewModelScope.launch {
             runCatching<Unit> {
                 //show cached first
@@ -61,7 +60,7 @@ class DashboardViewModel @Inject constructor(
         runCatching {
             val resp = expenseListUseCase.getAllExpenses()
             _uiState.update { it.copy(isLoading = true) }
-            delay(300)
+            delay(2000)
             _uiState.update { it.copy(allExpenses = resp, isLoading = false) }
             _ownerEvents.emit(LifecycleOwnerEvents.DoNothing)
         }.getOrElse {

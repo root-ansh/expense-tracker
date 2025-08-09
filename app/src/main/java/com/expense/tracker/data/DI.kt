@@ -86,6 +86,7 @@ object CacheDiModule {
         const val DB_NAME = "app_db"
         const val PREF_NAME = "app_prefs"
         const val TABLE_EXPENSE_SERVERCACHE = "expense_remote_cache"
+        const val TABLE_EXPENSE_ITEMS = "expense_user_items"
     }
 
     @Provides
@@ -123,10 +124,22 @@ object CacheDiModule {
         return ExpensesRemoteCacheImpl(dao)
     }
 
+
+    @Provides
+    fun providesAppGenExpenseDao(appDB: AppDatabase): AppGeneratedExpensesDao {
+        return appDB.appGenExpenseDao()
+    }
+    @Provides
+    fun providesAppGenExpenseCache(dao: AppGeneratedExpensesDao): AppGeneratedExpenseCache {
+        return AppGeneratedExpenseCacheImpl(dao)
+    }
+
 }
 
 
-@Database(entities = [ExpenseRemoteCacheEntity::class], version = 1, exportSchema = false)
+@Database(entities = [ExpenseRemoteCacheEntity::class, AppGeneratedExpenseEntity::class], version = 1, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun expenseServerCacheDao(): ExpenseRemoteCacheDao
+    abstract fun appGenExpenseDao(): AppGeneratedExpensesDao
+
 }

@@ -8,15 +8,24 @@ import javax.inject.Inject
 class ExpenseListUseCase @Inject constructor(
     private val remote: ExpenseRemote,
     private val remoteCache: ExpensesRemoteCache,
-    private val expenseMapper: ExpenseMapper
+    private val expenseMapper: ExpenseMapper,
+    private val userItemCache: AppGeneratedExpenseCache,
+    private val userItemMapper: AppGenExpenseMapper
 
 )  {
+    suspend fun getAllGeneratedExpensesCached(): ExpensesModel {
+        val cached = userItemCache.getAllAppGeneratedExpenses().map { userItemMapper.entityToModel(it) }
+        return ExpensesModel(cached)
+    }
+
 
     suspend fun getAllExpensesCached(): ExpensesModel?{
+        val userGenerated = getAllGeneratedExpensesCached()
         val cache =  remoteCache.getUserExpenses()
         val dto = expenseMapper.entityToDto(cache)
         val model = expenseMapper.dtoToUiModel(dto)
-        return model
+        val finalModel = ExpensesModel(userGenerated.data+model?.data.orEmpty())
+        return finalModel
 
     }
 
