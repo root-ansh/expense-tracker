@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Expense Tracker</string>
+    <string name="added_item_successfully">Added Item Successfully</string>
 </resources>

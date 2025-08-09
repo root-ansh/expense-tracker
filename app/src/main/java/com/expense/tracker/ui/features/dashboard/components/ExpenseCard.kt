@@ -184,7 +184,7 @@ fun ExpenseCard(expense: ExpensesModel.ExpenseItemModel = ExpensesModel.ExpenseI
 
                                     )
                                 },
-                                text = { Text("PreView Bill", style = typography.ctaRegular) },
+                                text = { Text("Pre view bill image", style = typography.ctaRegular) },
                                 onClick = { menuExpanded = false /* Handle */ }
                             )
                         }

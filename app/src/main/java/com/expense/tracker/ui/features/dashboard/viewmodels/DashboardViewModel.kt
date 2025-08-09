@@ -7,6 +7,7 @@ import com.expense.tracker.data.usecase.ExpenseListUseCase
 import com.expense.tracker.data.usecase.ExpensesModel
 import com.expense.tracker.data.usecase.ManageAppGeneratedExpenseUseCase
 import com.expense.tracker.commons.LifecycleOwnerEvents
+import com.expense.tracker.ui.core.AppRoutes
 import com.expense.tracker.ui.features.dashboard.intents.DashboardUIIntent
 import com.expense.tracker.ui.features.dashboard.states.DashboardState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -38,8 +39,7 @@ class DashboardViewModel @Inject constructor(
             is DashboardUIIntent.GetALLExpenses -> {getAllCachedExpensesAndEmit()}
             is DashboardUIIntent.AddNew -> {
                 viewModelScope.launch {
-                    manageGeneratedExpenseUseCase.addOrUpdateExpense(ExpensesModel.ExpenseItemModel(200.0,"file://lalala.jpg",listOf("-")))
-                    getAllCachedExpensesAndEmit(true)
+                    _ownerEvents.emit(LifecycleOwnerEvents.NavigateToComposable(AppRoutes.AddOrEditExpense.route))
                 }
             }
             is DashboardUIIntent.DeleteExpense -> {
@@ -50,7 +50,11 @@ class DashboardViewModel @Inject constructor(
                 }
             }
             is DashboardUIIntent.OpenPreview -> TODO()
-            is DashboardUIIntent.ViewExpense -> TODO()
+            is DashboardUIIntent.ViewExpense -> {
+                viewModelScope.launch {
+                    _ownerEvents.emit(LifecycleOwnerEvents.NavigateToComposable(AppRoutes.AddOrEditExpense.route))
+                }
+            }
             is DashboardUIIntent.ShowDateChooser -> TODO()
         }
     }

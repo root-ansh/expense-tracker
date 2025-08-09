@@ -60,12 +60,20 @@ fun DashboardScreen(
                 is LifecycleOwnerEvents.NavigateToComposable -> navController.navigate(it.route)
                 is LifecycleOwnerEvents.ShowToast -> Toast.makeText(context,context.getString(it.resId),it.duration).show()
                 is LifecycleOwnerEvents.ShowError -> bottomSheetState.value = AppBottomSheets.ErrorBottomSheet(it.info)
-                LifecycleOwnerEvents.DoNothing -> {}
+                LifecycleOwnerEvents.DoNothing -> {
+                    commonViewModel.dashboardResp = uiState
+                }
+                is LifecycleOwnerEvents.GoBack -> {
+                    onBackPressed.invoke()
+                }
             }
         }
     }
     LaunchedEffect(Unit) {
-        dashboardViewModel.handleIntent(DashboardUIIntent.GetALLExpenses())
+        if(commonViewModel.refreshDashboard){
+            dashboardViewModel.handleIntent(DashboardUIIntent.GetALLExpenses())
+            commonViewModel.refreshDashboard = false
+        }
     }
 
     val tabs =  listOf(DashboardTab.Reports, DashboardTab.MyExpenses)
@@ -76,7 +84,18 @@ fun DashboardScreen(
         tabs = tabs,
         state = uiState,
         onTabSelected = { selectedTab = it },
-        clicks = {it: DashboardUIIntent -> dashboardViewModel.handleIntent(it)}
+        clicks = { it: DashboardUIIntent ->
+            if(it is DashboardUIIntent.AddNew){
+                commonViewModel.dashboardResp = uiState
+                commonViewModel.selectedExpense = null
+
+            }
+            if(it is DashboardUIIntent.ViewExpense){
+                commonViewModel.dashboardResp = uiState
+                commonViewModel.selectedExpense = it.expenseItemModel
+            }
+            dashboardViewModel.handleIntent(it)
+        }
     )
     bottomSheetState.value?.let {
         HandleAppBottomSheet(

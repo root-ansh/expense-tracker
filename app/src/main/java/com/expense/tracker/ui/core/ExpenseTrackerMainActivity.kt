@@ -18,6 +18,7 @@ class ExpenseTrackerMainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        expenseTrackerSharedViewmodel.refreshDashboard = true
         setContent {
 
             AppTheme(dynamicColor = false) {

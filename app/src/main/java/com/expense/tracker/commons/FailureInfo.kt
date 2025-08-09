@@ -1,6 +1,10 @@
 package com.expense.tracker.commons
 
-data class FailureInfo(val error: Throwable, val code:Int, val message: String)
+data class FailureInfo(val error: Throwable, val code:Int, val message: String, val title:String = "Oops This Should not have happened"){
+    companion object{
+        fun mock() = Throwable("Something went wrong, please try again later").extractFailureInfo()
+    }
+}
 
 fun Throwable.extractFailureInfo(): FailureInfo {
     val t = this

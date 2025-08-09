@@ -1,10 +1,12 @@
 package com.expense.tracker.ui.features.dashboard.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,7 +21,7 @@ import com.expense.tracker.ui.features.dashboard.intents.DashboardUIIntent
 import com.expense.tracker.ui.features.dashboard.states.DashboardState
 
 
-@Preview(showSystemUi = true)
+@Preview()
 @Composable
 fun ReportsScreen(state: DashboardState = DashboardState(), clicks: (DashboardUIIntent) -> Unit = {}) {
     ReportsScreenLoader(isVisible = state.isLoading)
@@ -31,6 +33,11 @@ fun ReportsScreen(state: DashboardState = DashboardState(), clicks: (DashboardUI
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            Button(onClick = {clicks.invoke(DashboardUIIntent.AddNew())}) {
+                Text("Add")
+            }
+        }
         item {
             Text(
                 text = "Your Daily Reports",

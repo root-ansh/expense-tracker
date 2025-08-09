@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
@@ -71,6 +72,7 @@ fun DashboardBottomNavBar(
         modifier = modifier
             .fillMaxWidth()
             .height(64.dp)
+            .shadow(4.dp,RoundedCornerShape(50))
             .clip(RoundedCornerShape(50))
             .background(colors.barOutline)
             .padding(horizontal = 12.dp, vertical = 8.dp)
