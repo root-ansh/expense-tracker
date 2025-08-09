@@ -1,5 +1,6 @@
 package com.expense.tracker.ui.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -43,23 +44,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import com.expense.tracker.commons.appColors
-import com.expense.tracker.commons.appTypography
-import com.expense.tracker.ui.core.AllScreensSharedViewModel
+import com.expense.tracker.ui.core.appColors
+import com.expense.tracker.ui.core.appTypography
+import com.expense.tracker.ui.ExpenseTrackerSharedViewmodel
 
 @Composable
 fun DashboardScreen(
     onBackPressed: () -> Boolean,
     windowPaddings: PaddingValues,
     navController: NavHostController,
-    commonViewModel: AllScreensSharedViewModel
+    commonViewModel: ExpenseTrackerSharedViewmodel
 ) {
-    DashboardScreenUI(windowPaddings)
-}
-
-@Preview
-@Composable
-fun DashboardScreenUI(windowPaddings: PaddingValues = PaddingValues(0.dp)) {
     val tabs =  listOf(DashboardTab.Reports, DashboardTab.MyExpenses)
     var selectedTab by rememberSaveable { mutableStateOf(tabs.first()) }
     val colors = MaterialTheme.appColors
@@ -69,9 +64,9 @@ fun DashboardScreenUI(windowPaddings: PaddingValues = PaddingValues(0.dp)) {
         .fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             when (selectedTab) {
-                DashboardTab.Reports -> ReportsScreen()
-                DashboardTab.MyExpenses -> MyExpensesScreen()
-                else -> ReportsScreen()
+                DashboardTab.Reports -> ReportsScreen(navController,commonViewModel)
+                DashboardTab.MyExpenses -> MyExpensesScreen(navController,commonViewModel)
+                else -> ReportsScreen(navController,commonViewModel)
             }
         }
 
@@ -87,7 +82,7 @@ fun DashboardScreenUI(windowPaddings: PaddingValues = PaddingValues(0.dp)) {
                 }
             }
 
-            ExpensesBottomNavBar3(
+            ExpensesBottomNavBar(
                 modifier = Modifier,
                 selectedTab = selectedTab,
                 tabs = tabs,
@@ -101,17 +96,18 @@ fun DashboardScreenUI(windowPaddings: PaddingValues = PaddingValues(0.dp)) {
 
 
 
+@Preview
 @Composable
-fun ExpensesBottomNavBar3(
+fun ExpensesBottomNavBar(
     modifier: Modifier = Modifier,
-    tabs: List<DashboardTab>,
-    selectedTab: DashboardTab,
-    onTabSelected: (DashboardTab) -> Unit
+    tabs: List<DashboardTab> = DashboardTab.entries,
+    selectedTab: DashboardTab = DashboardTab.MyExpenses,
+    onTabSelected: (DashboardTab) -> Unit = {}
 ) {
     val colors = MaterialTheme.appColors
     val density = LocalDensity.current
-    val tabPositions = remember { mutableStateMapOf<Int, Int>() } // px
-    val tabWidths = remember { mutableStateMapOf<Int, Int>() }    // px
+    val tabPositions = remember { mutableStateMapOf<Int, Int>() }
+    val tabWidths = remember { mutableStateMapOf<Int, Int>() }
     val selectedIndex = tabs.indexOf(selectedTab)
 
 

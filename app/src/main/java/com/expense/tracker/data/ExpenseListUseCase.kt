@@ -1,0 +1,86 @@
+package com.expense.tracker.data
+
+import androidx.annotation.Keep
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import javax.inject.Inject
+
+class ExpenseListUseCase @Inject constructor(
+    private val remote: ExpenseRemote,
+    private val remoteCache: ExpensesRemoteCache,
+    private val expenseMapper: ExpenseMapper
+
+)  {
+
+    suspend fun getAllExpensesCached(): ExpensesModel?{
+        val cache =  remoteCache.getUserExpenses()
+        val dto = expenseMapper.entityToDto(cache)
+        val model = expenseMapper.dtoToUiModel(dto)
+        return model
+
+    }
+
+    suspend fun getAllExpenses(): ExpensesModel?{
+        val serverResp = remote.getUserExpenses()
+        val entity = expenseMapper.dtoToEntity(serverResp)
+        if(entity==null) return expenseMapper.dtoToUiModel(serverResp)
+        remoteCache.saveExpenses(entity)
+        return getAllExpensesCached()
+    }
+}
+
+
+class ExpenseMapper @Inject constructor() {
+    fun dtoToUiModel(dto: ExpenseDTO?): ExpensesModel?{
+        dto?:return null
+        return ExpensesModel(
+            data = dto.data.map { dtoItem->
+                ExpensesModel.ExpenseItemModel(
+                    amount = dtoItem.amount,
+                    billImageUrl = dtoItem.billImageUrl,
+                    category = dtoItem.category,
+                    currency = dtoItem.currency,
+                    id = dtoItem.id,
+                    notes = dtoItem.notes,
+                    paymentMethod = dtoItem.paymentMethod,
+                    timestamp = dtoItem.timestamp
+                )
+            })
+    }
+    fun dtoToEntity( dto: ExpenseDTO): ExpenseRemoteCacheEntity? {
+        return kotlin.runCatching {
+            val json = Gson().toJson(dto).orEmpty()
+            ExpenseRemoteCacheEntity( dtoJson = json)
+        }.getOrElse {
+            it.printStackTrace()
+            null
+        }
+    }
+    fun entityToDto(entity: ExpenseRemoteCacheEntity?): ExpenseDTO?{
+        return kotlin.runCatching {
+            val type = object : TypeToken<ExpenseDTO>() {}.type
+            val dto: ExpenseDTO = Gson().fromJson(entity?.dtoJson,type)
+            dto
+        }.getOrElse {
+            it.printStackTrace()
+            null
+        }
+    }
+}
+
+@Keep
+data class ExpensesModel(val data:List<ExpenseItemModel>){
+    @Keep
+    data class ExpenseItemModel(
+        val amount: Double = 0.0,
+        val billImageUrl: String = "",
+        val category: List<String> = listOf(),
+        val currency: String = "",
+        val id: String = "",
+        val notes: String? = null,
+        val paymentMethod: String = "",
+        val timestamp: String = "",
+        val locallyEntered: Boolean = false
+    )
+}
+

@@ -10,7 +10,5 @@ import androidx.compose.ui.graphics.vector.ImageVector
 enum class DashboardTab(val tabText:String, val icon: ImageVector) {
     Reports("All Reports", Icons.Outlined.Menu),
     MyExpenses("Expenses", Icons.Outlined.DateRange),
-    A("A", Icons.Outlined.DateRange),
-    B("B", Icons.Outlined.DateRange),
 
 }

@@ -16,7 +16,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ExpenseTracker" >
         <activity
-            android:name=".ui.core.ExpenseTrackerCommonActivity"
+            android:name=".ui.ExpenseTrackerMainActivity"
             android:exported="true"
             android:theme="@style/Theme.ExpenseTracker" >
             <intent-filter>

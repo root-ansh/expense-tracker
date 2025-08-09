@@ -86,8 +86,17 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     testImplementation(libs.androidx.room.testing)
 
+    // network
+    implementation(libs.retrofit)
+    implementation(libs.converter.gson)
+    implementation(libs.gson)
+    implementation(libs.okhttp)
+    implementation(libs.logging.interceptor)
+    implementation (libs.okhttp.urlconnection)
+    implementation(libs.jsoup)
+    implementation(libs.glide)
+    ksp(libs.com.github.bumptech.glide.compiler)
 
-    
 
     //arch : lifecycles
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -97,4 +106,7 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
     ksp(libs.hilt.compiler)
     ksp(libs.androidx.hilt.compiler)
+
+    //misc: timber logger
+    implementation(libs.timber)
 }

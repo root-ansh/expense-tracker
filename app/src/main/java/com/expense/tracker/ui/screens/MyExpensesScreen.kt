@@ -13,10 +13,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.expense.tracker.commons.appColors
+import androidx.navigation.NavHostController
+import com.expense.tracker.ui.ExpenseTrackerSharedViewmodel
+import com.expense.tracker.ui.core.appColors
 
 @Composable
-fun MyExpensesScreen() {
+fun MyExpensesScreen(
+    navController: NavHostController,
+    sharedViewmodel: ExpenseTrackerSharedViewmodel,
+) {
     LazyColumn(
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)

@@ -1,4 +1,4 @@
-package com.expense.tracker.commons
+package com.expense.tracker.ui.core
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
