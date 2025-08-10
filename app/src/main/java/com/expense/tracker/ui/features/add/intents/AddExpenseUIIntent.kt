@@ -10,6 +10,6 @@ sealed interface AddExpenseUIIntent {
     data class CategoryToggled(val category: String) : AddExpenseUIIntent
     data class PaymentMethodChanged(val paymentMethod: String) : AddExpenseUIIntent
     data class DescriptionChanged(val description: String) : AddExpenseUIIntent
-    object SelectFileClicked : AddExpenseUIIntent
+    data class SelectFileReceived(val path: String) : AddExpenseUIIntent
     object SubmitClicked : AddExpenseUIIntent
 }

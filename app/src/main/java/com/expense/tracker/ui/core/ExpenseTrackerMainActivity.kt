@@ -21,7 +21,7 @@ class ExpenseTrackerMainActivity : ComponentActivity() {
         expenseTrackerSharedViewmodel.refreshDashboard = true
         setContent {
 
-            AppTheme(dynamicColor = false) {
+            AppTheme(darkTheme = false,dynamicColor = false) {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     RootNavigationGraph(
                         windowPaddings = innerPadding,

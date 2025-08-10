@@ -1,7 +1,10 @@
 package com.expense.tracker.ui.features.add.screens
 
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -28,6 +32,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -38,9 +43,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -54,11 +63,15 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.navigation.NavHostController
+import coil3.compose.AsyncImage
+import com.expense.tracker.R
+import com.expense.tracker.commons.DateFormats.IMAGE_TITLE
 import com.expense.tracker.commons.LifecycleOwnerEvents
 import com.expense.tracker.commons.capitaliseEachWord
 import com.expense.tracker.commons.components.AppBottomSheets
 import com.expense.tracker.commons.components.CommonFullScreenLoader
 import com.expense.tracker.commons.components.HandleAppBottomSheet
+import com.expense.tracker.commons.toFormattedString
 import com.expense.tracker.data.usecase.ExpensesModel
 import com.expense.tracker.ui.core.ExpenseTrackerSharedViewmodel
 import com.expense.tracker.ui.core.appColors
@@ -68,6 +81,8 @@ import com.expense.tracker.ui.features.add.states.AddExpenseState
 import com.expense.tracker.ui.features.add.viewmodel.AddExpenseViewModel
 import kotlinx.coroutines.flow.collectLatest
 import timber.log.Timber
+import java.io.File
+import java.util.Date
 
 
 @Composable
@@ -139,6 +154,22 @@ fun AddOrEditScreenUI(
 ) {
     val colors = MaterialTheme.appColors
     val typography = MaterialTheme.appTypography
+    val context = LocalContext.current
+
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            val fileName = "Bill_Receipt_${Date().toFormattedString(IMAGE_TITLE)}.jpg"
+            val cacheFile = File(context.cacheDir, fileName)
+            context.contentResolver.openInputStream(it)?.use { inputStream ->
+                cacheFile.outputStream().use { outputStream ->
+                    inputStream.copyTo(outputStream)
+                }
+            }
+            clicks.invoke(AddExpenseUIIntent.SelectFileReceived(cacheFile.absolutePath))
+        }
+    }
 
     CommonFullScreenLoader(state.isLoading)
 
@@ -154,7 +185,7 @@ fun AddOrEditScreenUI(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                 contentDescription = "Back",
-                modifier = Modifier.clickable{back.invoke()}
+                modifier = Modifier.clip(RoundedCornerShape(50)).clickable{back.invoke()}
             )
             Text(
                 text = title.capitaliseEachWord(),
@@ -176,7 +207,9 @@ fun AddOrEditScreenUI(
             style = typography.bodySmall
         )
         OutlinedTextField(
-            value = state.title,
+            value = state.title.orEmpty(),
+            isError = state.titleError().isNotBlank(),
+            supportingText = { Text(state.titleError(), style = typography.bodyXS, color = colors.alertError) },
             onValueChange = { clicks(AddExpenseUIIntent.TitleChanged(it)) },
             label = { Text("Title", style = typography.bodySmall) },
             singleLine = true,
@@ -221,7 +254,9 @@ fun AddOrEditScreenUI(
             }
 
             OutlinedTextField(
-                value = state.amount,
+                value = state.amount.orEmpty(),
+                isError = state.amountError().isNotBlank(),
+                supportingText = { Text(state.amountError(), style = typography.bodyXS, color = colors.alertError) },
                 onValueChange = { if (it.all { ch -> ch.isDigit() || ch == '.' }) clicks(
                     AddExpenseUIIntent.AmountChanged(it)) },
                 label = { Text("Amount", style = typography.bodySmall) },
@@ -280,17 +315,29 @@ fun AddOrEditScreenUI(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            val fileName = state.selectedFileName
+            val displayName = runCatching {
+                File(fileName).name
+            }.getOrDefault(fileName)
             Text(
-                text = state.selectedFileName.ifBlank { "Your chosen filename will appear here" },
+                text = displayName.ifBlank { "Your chosen filename will appear here" },
                 style = typography.bodySmall,
                 modifier = Modifier.weight(1f)
             )
-            Button(onClick = { clicks(AddExpenseUIIntent.SelectFileClicked) }, colors = ButtonDefaults.buttonColors(containerColor = colors.barSurface, contentColor = colors.black)) {
-                Text("Select File", style = typography.titleXS)
+            if(fileName.isBlank()){
+                Button(
+                    onClick = { imagePickerLauncher.launch("image/*") },
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.barSurface, contentColor = colors.black)
+                ) {
+                    Text("Select File", style = typography.titleXS)
+                }
             }
-            if(state.selectedFileName.isNotBlank()){
-                Button(onClick = { clicks(AddExpenseUIIntent.SelectFileClicked) }) {
-                    Text("Cancel", style = typography.titleXS)
+            if(fileName.isNotBlank()){
+                Button(
+                    onClick = { clicks.invoke(AddExpenseUIIntent.SelectFileReceived("")) },
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.barSurface, contentColor = colors.black)
+                ) {
+                    Text("Clear", style = typography.titleXS)
                 }
             }
         }
@@ -304,3 +351,59 @@ fun AddOrEditScreenUI(
         }
     }
 }
+@Composable
+fun ImageUploadAndPreviewScreen() {
+    val context = LocalContext.current
+    var imagePath by remember { mutableStateOf<String?>(null) }
+
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            val fileName = "picked_${System.currentTimeMillis()}.jpg"
+            val cacheFile = File(context.cacheDir, fileName)
+            context.contentResolver.openInputStream(it)?.use { inputStream ->
+                cacheFile.outputStream().use { outputStream ->
+                    inputStream.copyTo(outputStream)
+                }
+            }
+            imagePath = cacheFile.absolutePath
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Upload button
+        Button(onClick = { imagePickerLauncher.launch("image/*") }) {
+            Text("Upload Image")
+        }
+
+        // Preview button
+        Button(onClick = {
+            imagePath?.let {
+                // Could navigate to a preview screen here
+            }
+        }) {
+            Text("Preview Image")
+        }
+
+        // Show preview directly in same screen for demo
+        imagePath?.let { path ->
+            AsyncImage(
+                model = File(path),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(200.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+                contentScale = ContentScale.Crop,
+                error = painterResource(id = R.drawable.ic_error)
+            )
+        }
+    }
+}
+

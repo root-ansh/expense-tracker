@@ -59,18 +59,27 @@ fun MyExpensesScreen(
     ) {
         item {
             Text(
-                text = "All Expenses",
+                text = "My Expenses",
                 style = typography.titleLarge,
                 modifier = Modifier.padding(top = 24.dp)
             )
         }
+        item { TodaySpent(state,clicks) }
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                val selectedDate = state.historyScreenSelectedDate.orEmpty()
+                val pickerText = if(selectedDate.isBlank()) "Show Results for a particular date" else "change"
                 val text = buildAnnotatedString {
-                    append("Showing Results for ")
-                    withStyle(style = SpanStyle(fontWeight = FontWeight.ExtraBold, textDecoration = TextDecoration.Underline)){
-                        append(state.historyScreenSelectedDate)
+                    if(selectedDate.isNotBlank()){
+                        append("Showing Results for ")
+                        withStyle(style = SpanStyle(fontWeight = FontWeight.ExtraBold, textDecoration = TextDecoration.Underline)){
+                            append(selectedDate)
+                        }
                     }
+                    else{
+                        append("Showing All Expenses")
+                    }
+
                 }
                 Text(
                     text = text,
@@ -86,12 +95,19 @@ fun MyExpensesScreen(
                         .clickable { clicks.invoke(DashboardUIIntent.ShowDateChooser()) }
                 )
                 Text(
-                    "Change",
+                    pickerText,
                     style = typography.bodySmallB,
                     color = colors.stateActive,
                     modifier = Modifier.clickable { clicks.invoke(DashboardUIIntent.ShowDateChooser()) }
-
                 )
+                if(selectedDate.isNotBlank()){
+                    Text(
+                        text = " | clear",
+                        style = typography.bodySmallB,
+                        color = colors.stateActive,
+                        modifier = Modifier.clickable { clicks.invoke(DashboardUIIntent.ShowDateChooser()) }
+                    )
+                }
 
             }
         }

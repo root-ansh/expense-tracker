@@ -15,6 +15,7 @@ home expenses list :
 - share as message functionality
 - preview bill image
 - export as pdf
+- sort by time
 - (additonal) :edit functionality
 
 add new expense

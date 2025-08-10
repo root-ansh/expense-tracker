@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">Expense Tracker</string>
     <string name="added_item_successfully">Added Item Successfully</string>
+    <string name="added_item_error">Please enter a valid expense title and amount</string>
 </resources>

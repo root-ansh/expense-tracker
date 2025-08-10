@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,20 +12,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.expense.tracker.commons.capitaliseEachWord
@@ -71,19 +66,7 @@ fun ReportsScreen(state: DashboardState = DashboardState(), clicks: (DashboardUI
             style = typography.titleLarge,
             modifier = Modifier.padding(top = 24.dp)
         )
-        Row(Modifier.fillMaxWidth().background(colors.iconWhite, shape = RoundedCornerShape(25)).padding(8.dp), verticalAlignment = Alignment.CenterVertically){
-            Column(Modifier.weight(1f))  {
-                Text(state.todayExpenses.formattedAsAmount().orEmpty(), style = typography.headerLargeB)
-                Text("Spent Today", style = typography.bodyRegular)
-            }
-            Text(
-                text = "+ New Expense",
-                style = typography.ctaSmall,
-                color = colors.white,
-                modifier = Modifier.wrapContentSize().background(colors.primary,RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 8.dp).clickable{clicks.invoke(
-                    DashboardUIIntent.AddNew())}
-            )
-        }
+        TodaySpent(state,clicks)
 
         Column(Modifier.fillMaxWidth().background(colors.iconWhite, shape = RoundedCornerShape(12.dp)).padding(8.dp)) {
             Text("Category Wise Usage", style = typography.bodyRegularB)
@@ -117,7 +100,7 @@ fun ReportsScreen(state: DashboardState = DashboardState(), clicks: (DashboardUI
                         modifier = Modifier
                             .padding(10.dp)
                             .fillMaxWidth()
-                            .height(200.dp),
+                            .height(200.dp).clickable(false){},
                         target = null,
                         barTooltip = BarTooltip.GraphTop,
                         labelConfig = LabelConfig.default().copy(
@@ -153,7 +136,7 @@ fun ReportsScreen(state: DashboardState = DashboardState(), clicks: (DashboardUI
                         modifier = Modifier
                             .padding(10.dp)
                             .fillMaxWidth()
-                            .height(200.dp),
+                            .height(200.dp).clickable(false){},
                         horizontalBarLabelConfig = HorizontalBarLabelConfig.default().copy(
                             showLabel = true,
                             labelTextStyle = typography.bodyXS
@@ -205,6 +188,28 @@ fun ReportsScreen(state: DashboardState = DashboardState(), clicks: (DashboardUI
         Spacer(Modifier.size(200.dp))
 
     }
+}
+
+@Composable
+fun TodaySpent(state: DashboardState, clicks: (DashboardUIIntent) -> Unit) {
+    val colors = MaterialTheme.appColors
+    val typography = MaterialTheme.appTypography
+    Row(Modifier.fillMaxWidth().background(colors.iconWhite, shape = RoundedCornerShape(25)).padding(8.dp), verticalAlignment = Alignment.CenterVertically){
+        Column(Modifier.weight(1f))  {
+            Text(state.todayExpenses.formattedAsAmount().orEmpty(), style = typography.headerLargeB)
+            Text("Spent Today", style = typography.bodyRegular)
+        }
+        Text(
+            text = "+ New Expense",
+            style = typography.ctaSmall,
+            color = colors.white,
+            modifier = Modifier.wrapContentSize().clickable{clicks.invoke(DashboardUIIntent.AddNew())}
+                .background(colors.primary,RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 8.dp)
+                .clip(RoundedCornerShape(50))
+
+        )
+    }
+
 }
 
 

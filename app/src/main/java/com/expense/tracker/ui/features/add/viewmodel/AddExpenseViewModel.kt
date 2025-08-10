@@ -38,9 +38,9 @@ class AddExpenseViewModel @Inject constructor(
                 is AddExpenseUIIntent.Init -> {
                     _uiState.update {
                         it.copy(
-                            title = "",
+                            title = null,
                             currency = intent.model?.currencyIcon().orEmpty().ifBlank { "₹" },
-                            amount = intent.model?.amount?.toString().orEmpty(),
+                            amount = intent.model?.amount?.toString(),
                             categories = intent.model?.category.orEmpty().ifEmpty { listOf("Food") },
                             paymentMethod = intent.model?.paymentMethodUi().orEmpty().ifBlank { "UPI" },
                             description = intent.model?.notes.orEmpty(),
@@ -60,14 +60,21 @@ class AddExpenseViewModel @Inject constructor(
                 is AddExpenseUIIntent.DescriptionChanged -> { _uiState.update { it.copy(description = intent.description) } }
                 is AddExpenseUIIntent.PaymentMethodChanged -> { _uiState.update { it.copy(paymentMethod = intent.paymentMethod) } }
                 is AddExpenseUIIntent.TitleChanged -> { _uiState.update { it.copy(title = intent.title) } }
-                AddExpenseUIIntent.SelectFileClicked -> {  }
+                is AddExpenseUIIntent.SelectFileReceived -> { _uiState.update { it.copy(selectedFileName = intent.path) } }
                 AddExpenseUIIntent.SubmitClicked -> {
-                    _uiState.update { it.copy(isLoading = true) }
-                    manageGeneratedExpenseUseCase.addOrUpdateExpense(_uiState.value.getModel())
-                    _uiState.update { it.copy(isLoading = false) }
-                    _ownerEvents.emit(LifecycleOwnerEvents.ShowToast(R.string.added_item_successfully))
-                    delay(300)
-                    _ownerEvents.emit(LifecycleOwnerEvents.GoBack(refresh=true))
+                    _uiState.update { it.copy(forceShowError = it.isValid()) }
+                    if(_uiState.value.isValid()){
+                        _uiState.update { it.copy(isLoading = true) }
+                        manageGeneratedExpenseUseCase.addOrUpdateExpense(_uiState.value.getModel())
+                        _uiState.update { it.copy(isLoading = false) }
+                        _ownerEvents.emit(LifecycleOwnerEvents.ShowToast(R.string.added_item_successfully))
+                        delay(300)
+                        _ownerEvents.emit(LifecycleOwnerEvents.GoBack(refresh=true))
+                    }else{
+                        _ownerEvents.emit(LifecycleOwnerEvents.ShowToast(R.string.added_item_error))
+
+                    }
+
                 }
             }
         }
