@@ -10,5 +10,4 @@ sealed interface DashboardUIIntent {
     class OpenPreview(val expenseItemModel: ExpensesModel.ExpenseItemModel): DashboardUIIntent
     class ShowDateChooser: DashboardUIIntent
     class OnFilterDateSelected(val date: String): DashboardUIIntent
-    class ExportExpenseAsPDF(val expenseItemModel: ExpensesModel.ExpenseItemModel): DashboardUIIntent
 }

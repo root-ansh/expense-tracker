@@ -41,6 +41,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.expense.tracker.commons.capitaliseEachWord
 import com.expense.tracker.commons.share
+import com.expense.tracker.commons.sharePDF
 import com.expense.tracker.data.usecase.ExpensesModel
 import com.expense.tracker.ui.core.appColors
 import com.expense.tracker.ui.core.appTypography
@@ -76,7 +77,7 @@ fun ExpenseCard(
         else Triple(Icons.Outlined.Delete, "Delete Expense") { clicks.invoke(DashboardUIIntent.DeleteExpense(expense)) },
 
         Triple(Icons.Outlined.Share, "Share As Text"){expense.share(context)},
-        Triple(Icons.Filled.Menu, "Export As PDF"){clicks.invoke(DashboardUIIntent.ExportExpenseAsPDF(expense))},
+        Triple(Icons.Filled.Menu, "Export As PDF"){expense.sharePDF(context)},
 
         )
 

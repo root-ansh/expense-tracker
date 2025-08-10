@@ -66,7 +66,6 @@ class DashboardViewModel @Inject constructor(
                 getAllCachedExpensesAndEmit(true)
             }
             is DashboardUIIntent.ShowDateChooser -> {}
-            is DashboardUIIntent.ExportExpenseAsPDF -> {}
 
         }
     }

@@ -6,8 +6,6 @@ arch :
 - screenshots
 
 
-home reports:
-- fix shimmer ui
 
 home expenses list : 
 - change date functionality
@@ -24,5 +22,5 @@ add new expense
 
 Scope of improvement
 - better charts
-- 
+- async calculations
 
