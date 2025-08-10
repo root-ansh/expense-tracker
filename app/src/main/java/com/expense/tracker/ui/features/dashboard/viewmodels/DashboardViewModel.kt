@@ -46,8 +46,7 @@ class DashboardViewModel @Inject constructor(
             }
             is DashboardUIIntent.DeleteExpense -> {
                 viewModelScope.launch {
-                    val model = _uiState.value.allExpenses?.data?.firstOrNull()!!
-                    manageGeneratedExpenseUseCase.removeExpenseById(model.id)
+                    manageGeneratedExpenseUseCase.removeExpenseById(intent.expenseItemModel.id)
                     getAllCachedExpensesAndEmit(true)
                 }
             }
