@@ -47,11 +47,11 @@ app/src/main/java/com/expense/tracker/
 4. I have added a few queries I ran in AI Prompts file mentioned below 
 
 ## 📱 Deliverables
-1. Demo Video : [CHECK HERE](/media/expense_tracker.mp4)
-2. apk : [CHECK HERE](/media/app-debug.apk)
+1. Demo Video : [CHECK HERE](../media/expense_tracker.mp4)
+2. apk : [CHECK HERE](../media/app-debug.apk)
 3. backend : [STATIC JSON ON GITHUB](https://raw.githubusercontent.com/root-ansh/misc_test_server/refs/heads/master/expenses/backend.json)
-4. resume : [CHECK HERE](/media/ansh.sachdeva.pdf)
-5. AI Prompts : [CHECK HERE](/media/user_prompt_log.log)
+4. resume : [CHECK HERE](../media/ansh.sachdeva.pdf)
+5. AI Prompts : [CHECK HERE](../media/user_prompt_log.log)
 
 ## 🎯 Assignment Checklist
 TODO
