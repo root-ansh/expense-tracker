@@ -7,7 +7,7 @@ enum class AppRoutes(val route: String) {
 
 
     fun withArgs(keyValStrings: List<String>): String {
-        return route//todo: append args
+        return route
     }
 
 }

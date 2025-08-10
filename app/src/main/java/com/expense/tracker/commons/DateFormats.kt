@@ -8,7 +8,7 @@ import java.util.Date
 import java.util.Locale
 
 object DateFormats{
-    const val DD_MM_YYYY_SLASH = "dd/MM/yyyy"
+    const val DD_MM_YYYY_SLASH = "dd MM yyyy"
     const val TIME_12H_AM_PM = "hh:mm a"
     const val FORMAT_DATE_N_TIME_ISO1 = "yyyy-MM-dd'T'HH:mm:ss'Z'"
     const val IMAGE_TITLE = "yyyyMMdd_HHmmss"

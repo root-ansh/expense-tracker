@@ -22,3 +22,7 @@ add new expense
 - save animation
 - select file from picker/camera and store in local cache
 
+Scope of improvement
+- better charts
+- 
+

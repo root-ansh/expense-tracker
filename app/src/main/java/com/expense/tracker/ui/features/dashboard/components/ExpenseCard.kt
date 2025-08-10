@@ -36,9 +36,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.expense.tracker.commons.capitaliseEachWord
+import com.expense.tracker.commons.share
 import com.expense.tracker.data.usecase.ExpensesModel
 import com.expense.tracker.ui.core.appColors
 import com.expense.tracker.ui.core.appTypography
@@ -59,6 +61,7 @@ fun ExpenseCard(
     val colors = MaterialTheme.appColors
     val typography = MaterialTheme.appTypography
     val themeColors = MaterialTheme.colorScheme
+    val context = LocalContext.current
     val menuItems = listOfNotNull(
         if(expense.billImageUrl.isBlank())
             null
@@ -72,7 +75,7 @@ fun ExpenseCard(
             Triple(Icons.Outlined.Delete, "Delete Not Available for mock items",null)
         else Triple(Icons.Outlined.Delete, "Delete Expense") { clicks.invoke(DashboardUIIntent.DeleteExpense(expense)) },
 
-        Triple(Icons.Outlined.Share, "Share As Text"){clicks.invoke(DashboardUIIntent.ShareExpenseAsText(expense))},
+        Triple(Icons.Outlined.Share, "Share As Text"){expense.share(context)},
         Triple(Icons.Filled.Menu, "Export As PDF"){clicks.invoke(DashboardUIIntent.ShareExpenseAsText(expense))},
 
         )
