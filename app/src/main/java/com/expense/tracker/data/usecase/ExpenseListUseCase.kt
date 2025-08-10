@@ -15,6 +15,7 @@ import com.google.gson.reflect.TypeToken
 import timber.log.Timber
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import javax.inject.Inject
@@ -149,6 +150,24 @@ data class ExpensesModel(val data: List<ExpenseItemModel>) {
                 Timber.d("Category '${it.key}' items: ${it.value}")
                 it.key to it.value.sum()
             }
+    }
+
+    fun filteredByDate(date: String):List<ExpenseItemModel>{
+        if(date.isBlank()) return data
+        val dateCal = Calendar.getInstance()
+        dateCal.time = date.toDate()?:Date()
+        val filtered = data.filter {
+            val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault())
+            sdf.timeZone = TimeZone.getTimeZone("UTC")
+            val date = runCatching { sdf.parse(it.timestamp) }.getOrNull()
+            date?.let {
+                val cal = Calendar.getInstance().apply { time = date }
+                cal.get(Calendar.YEAR) == dateCal.get(Calendar.YEAR) &&
+                        cal.get(Calendar.DAY_OF_YEAR) == dateCal.get(Calendar.DAY_OF_YEAR)
+            } ?: false
+        }
+        Timber.d("Today expenses picked: ${filtered.map { it.notes to it.amountInINR() }}")
+        return filtered
     }
 
     fun groupByPaymentMethod(): List<Pair<String, Double>> {

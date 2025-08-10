@@ -76,7 +76,7 @@ fun ExpenseCard(
         else Triple(Icons.Outlined.Delete, "Delete Expense") { clicks.invoke(DashboardUIIntent.DeleteExpense(expense)) },
 
         Triple(Icons.Outlined.Share, "Share As Text"){expense.share(context)},
-        Triple(Icons.Filled.Menu, "Export As PDF"){clicks.invoke(DashboardUIIntent.ShareExpenseAsText(expense))},
+        Triple(Icons.Filled.Menu, "Export As PDF"){clicks.invoke(DashboardUIIntent.ExportExpenseAsPDF(expense))},
 
         )
 

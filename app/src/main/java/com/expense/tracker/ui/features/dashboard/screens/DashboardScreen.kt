@@ -91,7 +91,6 @@ fun DashboardScreen(
                 is DashboardUIIntent.DeleteExpense -> commonViewModel.selectedExpense = it.expenseItemModel
                 is DashboardUIIntent.ExportExpenseAsPDF -> commonViewModel.selectedExpense = it.expenseItemModel
                 is DashboardUIIntent.OpenPreview -> commonViewModel.selectedExpense = it.expenseItemModel
-                is DashboardUIIntent.ShareExpenseAsText -> commonViewModel.selectedExpense = it.expenseItemModel
                 is DashboardUIIntent.ViewExpense -> commonViewModel.selectedExpense = it.expenseItemModel
                 else -> {}
             }

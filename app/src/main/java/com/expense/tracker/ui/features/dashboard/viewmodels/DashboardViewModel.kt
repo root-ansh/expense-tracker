@@ -61,9 +61,13 @@ class DashboardViewModel @Inject constructor(
                     _ownerEvents.emit(NavigateToComposable(AppRoutes.AddOrEditExpense.route))
                 }
             }
+            is DashboardUIIntent.OnFilterDateSelected -> {
+                _uiState.update { it.copy(historyScreenSelectedDate = intent.date) }
+                getAllCachedExpensesAndEmit(true)
+            }
             is DashboardUIIntent.ShowDateChooser -> {}
             is DashboardUIIntent.ExportExpenseAsPDF -> {}
-            is DashboardUIIntent.ShareExpenseAsText -> {}
+
         }
     }
 
@@ -73,16 +77,17 @@ class DashboardViewModel @Inject constructor(
                 //show cached first
                 _uiState.update { it.copy(isLoading = true) }
                 val cached = expenseListUseCase.getAllExpensesCached()
+                val filter = cached?.filteredByDate(_uiState.value.historyScreenSelectedDate).orEmpty()
                 val today = cached?.getTodayExpenses()?:0.0
                 val cat = cached?.groupByCategory().orEmpty()
                 val pay = cached?.groupByPaymentMethod().orEmpty()
                 val mon = cached?.groupByMonth().orEmpty()
                 val top = cached?.top5MostExpensivePurchases().orEmpty()
 
-                _uiState.update { it.copy(allExpenses = cached, todayExpenses = today, categoryGrouped = cat, paymentGrouped = pay, monthGrouped = mon, top5MostExpensivePurchases = top, isLoading = false) }
+                _uiState.update { it.copy(allExpenses = cached, allExpensesFiltered = filter, todayExpenses = today, categoryGrouped = cat, paymentGrouped = pay, monthGrouped = mon, top5MostExpensivePurchases = top, isLoading = false) }
                 if(!cacheOnly)getAllLiveExpensesAndEmit()
             }.getOrElse {
-                _ownerEvents.emit(LifecycleOwnerEvents.ShowError(it.extractFailureInfo()))
+                _ownerEvents.emit(ShowError(it.extractFailureInfo()))
             }
         }
 
@@ -93,14 +98,15 @@ class DashboardViewModel @Inject constructor(
             val resp = expenseListUseCase.getAllExpenses()
             _uiState.update { it.copy(isLoading = true) }
             val today = resp?.getTodayExpenses()?:0.0
+            val filter = resp?.filteredByDate(_uiState.value.historyScreenSelectedDate).orEmpty()
             val cat = resp?.groupByCategory().orEmpty()
             val pay = resp?.groupByPaymentMethod().orEmpty()
             val mon = resp?.groupByMonth().orEmpty()
             val top = resp?.top5MostExpensivePurchases().orEmpty()
-            _uiState.update { it.copy(allExpenses = resp,todayExpenses = today, categoryGrouped = cat, paymentGrouped = pay, monthGrouped = mon, top5MostExpensivePurchases = top, isLoading = false) }
-            _ownerEvents.emit(LifecycleOwnerEvents.DoNothing)
+            _uiState.update { it.copy(allExpenses = resp, allExpensesFiltered = filter, todayExpenses = today, categoryGrouped = cat, paymentGrouped = pay, monthGrouped = mon, top5MostExpensivePurchases = top, isLoading = false) }
+            _ownerEvents.emit(DoNothing)
         }.getOrElse {
-            _ownerEvents.emit(LifecycleOwnerEvents.ShowError(it.extractFailureInfo()))
+            _ownerEvents.emit(ShowError(it.extractFailureInfo()))
         }
     }
 }

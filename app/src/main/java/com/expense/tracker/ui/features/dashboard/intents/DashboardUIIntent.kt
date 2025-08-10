@@ -9,6 +9,6 @@ sealed interface DashboardUIIntent {
     class DeleteExpense(val expenseItemModel: ExpensesModel.ExpenseItemModel): DashboardUIIntent
     class OpenPreview(val expenseItemModel: ExpensesModel.ExpenseItemModel): DashboardUIIntent
     class ShowDateChooser: DashboardUIIntent
-    class ShareExpenseAsText(val expenseItemModel: ExpensesModel.ExpenseItemModel): DashboardUIIntent
+    class OnFilterDateSelected(val date: String): DashboardUIIntent
     class ExportExpenseAsPDF(val expenseItemModel: ExpensesModel.ExpenseItemModel): DashboardUIIntent
 }

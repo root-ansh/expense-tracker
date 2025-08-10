@@ -26,6 +26,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.expense.tracker.commons.capitaliseEachWord
 import com.expense.tracker.commons.formattedAsAmount
+import com.expense.tracker.commons.toDateString
 import com.expense.tracker.ui.core.appColors
 import com.expense.tracker.ui.core.appTypography
 import com.expense.tracker.ui.features.dashboard.components.ReportsScreenLoader
@@ -66,7 +67,7 @@ fun ReportsScreen(state: DashboardState = DashboardState(), clicks: (DashboardUI
             style = typography.titleLarge,
             modifier = Modifier.padding(top = 24.dp)
         )
-        TodaySpent(state,clicks)
+        TodaySpent(state,false,clicks)
 
         Column(Modifier.fillMaxWidth().background(colors.iconWhite, shape = RoundedCornerShape(12.dp)).padding(8.dp)) {
             Text("Category Wise Usage", style = typography.bodyRegularB)
@@ -191,13 +192,24 @@ fun ReportsScreen(state: DashboardState = DashboardState(), clicks: (DashboardUI
 }
 
 @Composable
-fun TodaySpent(state: DashboardState, clicks: (DashboardUIIntent) -> Unit) {
+fun TodaySpent(state: DashboardState, isMyExpense: Boolean, clicks: (DashboardUIIntent) -> Unit) {
     val colors = MaterialTheme.appColors
     val typography = MaterialTheme.appTypography
+    val amount = if(!isMyExpense) state.todayExpenses.formattedAsAmount()
+    else{
+        if(state.historyScreenSelectedDate.isNotBlank()) state.allExpensesFiltered.sumOf { it.amountInINR() }.formattedAsAmount()
+        else state.todayExpenses.formattedAsAmount()
+    }
+    val day = if(!isMyExpense) "Today"
+    else {
+        if(state.historyScreenSelectedDate.isNotBlank())  "On ${state.historyScreenSelectedDate.toDateString()}"
+        else "Today"
+
+    }
     Row(Modifier.fillMaxWidth().background(colors.iconWhite, shape = RoundedCornerShape(25)).padding(8.dp), verticalAlignment = Alignment.CenterVertically){
         Column(Modifier.weight(1f))  {
-            Text(state.todayExpenses.formattedAsAmount().orEmpty(), style = typography.headerLargeB)
-            Text("Spent Today", style = typography.bodyRegular)
+            Text(amount, style = typography.headerLargeB)
+            Text("Spent $day", style = typography.bodyRegular)
         }
         Text(
             text = "+ New Expense",
