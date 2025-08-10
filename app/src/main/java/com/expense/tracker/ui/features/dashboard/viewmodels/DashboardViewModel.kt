@@ -50,13 +50,13 @@ class DashboardViewModel @Inject constructor(
                     getAllCachedExpensesAndEmit(true)
                 }
             }
-            is DashboardUIIntent.OpenPreview -> TODO()
+            is DashboardUIIntent.OpenPreview -> {}
             is DashboardUIIntent.ViewExpense -> {
                 viewModelScope.launch {
                     _ownerEvents.emit(LifecycleOwnerEvents.NavigateToComposable(AppRoutes.AddOrEditExpense.route))
                 }
             }
-            is DashboardUIIntent.ShowDateChooser -> TODO()
+            is DashboardUIIntent.ShowDateChooser -> {}
         }
     }
 
