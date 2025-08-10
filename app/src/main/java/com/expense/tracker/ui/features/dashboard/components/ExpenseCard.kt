@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,11 +13,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -40,16 +42,40 @@ import com.expense.tracker.commons.capitaliseEachWord
 import com.expense.tracker.data.usecase.ExpensesModel
 import com.expense.tracker.ui.core.appColors
 import com.expense.tracker.ui.core.appTypography
+import com.expense.tracker.ui.features.dashboard.intents.DashboardUIIntent
 import com.expense.tracker.ui.features.dashboard.screens.CategoryPill
 import com.expense.tracker.ui.features.dashboard.screens.PaymentMethodIcon
 
 @Preview
 @Composable
-fun ExpenseCard(expense: ExpensesModel.ExpenseItemModel = ExpensesModel.ExpenseItemModel(billImageUrl = "https://www.google.com", timestamp = "2025-07-29T04:39:21Z")) {
+fun ExpenseCard(
+    expense: ExpensesModel.ExpenseItemModel = ExpensesModel.ExpenseItemModel(
+        billImageUrl = "https://www.google.com", timestamp = "2025-07-29T04:39:21Z",
+        category = listOf("category1","category1","category1","category1","d")
+    ),
+    clicks: (DashboardUIIntent) -> Unit = {}
+) {
     var menuExpanded by remember { mutableStateOf(false) }
     val colors = MaterialTheme.appColors
     val typography = MaterialTheme.appTypography
     val themeColors = MaterialTheme.colorScheme
+    val menuItems = listOfNotNull(
+        if(expense.billImageUrl.isBlank())
+            null
+        else Triple(Icons.Filled.Info, "View Bill Image"){clicks.invoke(DashboardUIIntent.OpenPreview(expense))},
+
+        if(expense.locallyEntered.not())
+            Triple(Icons.Outlined.Edit, "Edit Not Available for mock items",null)
+        else
+            Triple(Icons.Outlined.Edit, "Edit Expense") { clicks.invoke(DashboardUIIntent.ViewExpense(expense)) },
+        if(expense.locallyEntered.not())
+            Triple(Icons.Outlined.Delete, "Delete Not Available for mock items",null)
+        else Triple(Icons.Outlined.Delete, "Delete Expense") { clicks.invoke(DashboardUIIntent.DeleteExpense(expense)) },
+
+        Triple(Icons.Outlined.Share, "Share As Text"){clicks.invoke(DashboardUIIntent.ShareExpenseAsText(expense))},
+        Triple(Icons.Filled.Menu, "Export As PDF"){clicks.invoke(DashboardUIIntent.ShareExpenseAsText(expense))},
+
+        )
 
     Column(Modifier.Companion.fillMaxWidth()) {
         if (expense.billImageUrl.isNotBlank()) {
@@ -101,122 +127,91 @@ fun ExpenseCard(expense: ExpensesModel.ExpenseItemModel = ExpensesModel.ExpenseI
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.Companion
                         .weight(1f)
-                        .padding(horizontal = 16.dp)
                 ) {
-                    Text(
-                        text = "${expense.currencyIcon()} ${expense.amount}",
-                        style = typography.titleSmall
-                    )
-
-                    val subtitle = listOf(
-                        expense.getDate().ifBlank { null },
-                        expense.getTime().ifBlank { null },
-                        expense.paymentMethodUi().ifBlank { null }
-                    ).filter { it.orEmpty().isNotBlank() }.joinToString(" • ")
-
-                    Text(
-                        text = subtitle.capitaliseEachWord(),
-                        style = typography.bodySmall,
-                        color = colors.textDarkV1
-                    )
-                    expense.notes?.takeIf { it.isNotBlank() }?.let {
-                        Text(
-                            text = it.capitaliseEachWord(),
-                            style = typography.bodySmall,
-                            color = colors.textDarkV1,
-                            modifier = Modifier.Companion
-                                .padding(vertical = 2.dp)
-                                .fillMaxWidth()
-                                .background(
-                                    colors.surfaceMain,
-                                    androidx.compose.foundation.shape.RoundedCornerShape(25)
-                                )
-                                .padding(8.dp)
-                        )
-                    }
-                    HorizontalDivider(color = colors.surfaceMain, thickness = 1.dp)
-                    Spacer(Modifier.Companion.size(2.dp))
-                    Row(
-                        verticalAlignment = Alignment.Companion.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.Companion.fillMaxWidth()
-                    )
-                    {
-                        expense.category.forEach { cat ->
-                            CategoryPill(cat)
-                        }
-                    }
-                }
-                Box {
-                    IconButton(onClick = { menuExpanded = true }) {
-                        Icon(
-                            imageVector = Icons.Filled.MoreVert,
-                            contentDescription = "More",
-                        )
-                    }
-                    DropdownMenu(
-                        containerColor = colors.surfaceMain,
-                        expanded = menuExpanded,
-                        onDismissRequest = { menuExpanded = false }
-                    )
-                    {
-                        DropdownMenuItem(
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Outlined.Delete,
-                                    contentDescription = null,
-                                    tint = colors.black,
-                                    modifier = Modifier.Companion.size(18.dp)
-
-                                )
-                            },
-                            text = { Text("Delete Expense", style = typography.ctaRegular) },
-                            onClick = { menuExpanded = false /* Handle */ }
-                        )
-                        if (expense.billImageUrl.isNotBlank()) {
-                            DropdownMenuItem(
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Info,
-                                        contentDescription = null,
-                                        tint = colors.black,
-                                        modifier = Modifier.Companion.size(18.dp)
-
-                                    )
-                                },
-                                text = { Text("Pre view bill image", style = typography.ctaRegular) },
-                                onClick = { menuExpanded = false /* Handle */ }
+                    Row(Modifier.fillMaxWidth()) {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.Companion.weight(1f).padding(horizontal = 16.dp)
+                        ){
+                            Text(
+                                text = "${expense.currencyIcon()} ${expense.amount}",
+                                style = typography.titleSmall
                             )
+                            val subtitle = listOfNotNull(
+                                expense.getDate().ifBlank { null },
+                                expense.getTime().ifBlank { null },
+                                expense.paymentMethodUi().ifBlank { null }
+                            ).joinToString(" • ")
+
+                            Text(
+                                text = subtitle.capitaliseEachWord(),
+                                style = typography.bodySmall,
+                                color = colors.textDarkV1
+                            )
+                            expense.notes?.takeIf { it.isNotBlank() }?.let {
+                                Text(
+                                    text = it.capitaliseEachWord(),
+                                    style = typography.bodySmall,
+                                    color = colors.textDarkV1,
+                                    modifier = Modifier.Companion
+                                        .padding(vertical = 2.dp)
+                                        .fillMaxWidth()
+                                        .background(
+                                            colors.surfaceMain,
+                                            androidx.compose.foundation.shape.RoundedCornerShape(25)
+                                        )
+                                        .padding(8.dp)
+                                )
+                            }
+                            HorizontalDivider(color = colors.surfaceMain, thickness = 1.dp)
+                            Spacer(Modifier.Companion.size(2.dp))
+
                         }
-                        DropdownMenuItem(
-                            leadingIcon = {
+                        Box {
+                            IconButton(onClick = { menuExpanded = true }) {
                                 Icon(
-                                    imageVector = Icons.Outlined.Share,
-                                    contentDescription = null,
-                                    tint = colors.black,
-                                    modifier = Modifier.Companion.size(18.dp)
-
+                                    imageVector = Icons.Filled.MoreVert,
+                                    contentDescription = "More",
                                 )
-                            },
-                            text = { Text("Share as Message", style = typography.ctaRegular) },
-                            onClick = { menuExpanded = false /* Handle */ }
-                        )
-                        DropdownMenuItem(
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Outlined.Send,
-                                    contentDescription = null,
-                                    tint = colors.black,
-                                    modifier = Modifier.Companion.size(18.dp)
+                            }
+                            DropdownMenu(
+                                containerColor = colors.surfaceMain,
+                                expanded = menuExpanded,
+                                onDismissRequest = { menuExpanded = false }
+                            )
+                            {
+                                menuItems.forEach { (icon,title,onclick) ->
+                                    DropdownMenuItem(
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = icon,
+                                                contentDescription = title,
+                                                tint = if(onclick==null) colors.textDarkV4 else colors.black,
+                                                modifier = Modifier.Companion.size(18.dp)
 
-                                )
-                            },
-                            text = { Text("Export as PDF", style = typography.ctaRegular) },
-                            onClick = { menuExpanded = false /* Handle */ }
-                        )
+                                            )
+                                        },
+                                        enabled = onclick!=null,
+                                        text = { Text(title, style = typography.ctaRegular) },
+                                        onClick = {
+                                            onclick?.invoke()
+                                            menuExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+
+                        }
                     }
 
+
+                    FlowRow(
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.Companion.fillMaxWidth().padding(horizontal = 16.dp)
+                    ) { expense.category.forEach { cat -> CategoryPill(cat) } }
                 }
+
             }
         }
     }

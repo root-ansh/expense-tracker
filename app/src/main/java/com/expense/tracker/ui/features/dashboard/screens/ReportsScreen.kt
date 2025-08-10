@@ -169,12 +169,12 @@ fun ReportsScreen(state: DashboardState = DashboardState(), clicks: (DashboardUI
                         data = {
                             state.top5MostExpensivePurchases.mapIndexedNotNull {idx,it ->
                                 Timber.tag("payments").v("$it")
-                                if (it < 1) null else
+                                if (it.second < 1) null else
                                     PieChartData(
-                                        value = it.toFloat(),
+                                        value = it.second.toFloat(),
                                         color = pieColors[idx%pieColors.size].asSolidChartColor(),
                                         labelColor = colors.textDarkV1.asSolidChartColor(),
-                                        label = it.toString().formattedAsAmount()
+                                        label = it.second.toString().formattedAsAmount()+"(${it.first})"
                                     )
                             }
                         },

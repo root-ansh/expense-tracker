@@ -85,14 +85,15 @@ fun DashboardScreen(
         state = uiState,
         onTabSelected = { selectedTab = it },
         clicks = { it: DashboardUIIntent ->
-            if(it is DashboardUIIntent.AddNew){
-                commonViewModel.dashboardResp = uiState
-                commonViewModel.selectedExpense = null
-
-            }
-            if(it is DashboardUIIntent.ViewExpense){
-                commonViewModel.dashboardResp = uiState
-                commonViewModel.selectedExpense = it.expenseItemModel
+            commonViewModel.dashboardResp = uiState
+            when(it) {
+                is DashboardUIIntent.AddNew -> commonViewModel.selectedExpense = null
+                is DashboardUIIntent.DeleteExpense -> commonViewModel.selectedExpense = it.expenseItemModel
+                is DashboardUIIntent.ExportExpenseAsPDF -> commonViewModel.selectedExpense = it.expenseItemModel
+                is DashboardUIIntent.OpenPreview -> commonViewModel.selectedExpense = it.expenseItemModel
+                is DashboardUIIntent.ShareExpenseAsText -> commonViewModel.selectedExpense = it.expenseItemModel
+                is DashboardUIIntent.ViewExpense -> commonViewModel.selectedExpense = it.expenseItemModel
+                else -> {}
             }
             dashboardViewModel.handleIntent(it)
         }

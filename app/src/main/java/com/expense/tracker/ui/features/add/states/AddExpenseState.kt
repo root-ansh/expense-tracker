@@ -37,7 +37,7 @@ data class AddExpenseState(
         category = categories.map { it.lowercase() },
         currency = if(currency.equals("$",true)) "USD" else "INR",
         id = id,
-        notes = listOf(title.orEmpty(),description).joinToString(" • "),
+        notes = listOfNotNull(title.orEmpty().ifBlank { null },description.orEmpty().ifBlank { null }).joinToString(" • "),
         paymentMethod = paymentMethod.split(" ").joinToString("_").lowercase(),
         timestamp = timeStamp,
         locallyEntered = true

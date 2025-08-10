@@ -10,6 +10,6 @@ data class DashboardState(
     val categoryGrouped:List<Pair<String, Double>> = listOf(),
     val paymentGrouped:List<Pair<String, Double>> = listOf(),
     val monthGrouped:List<Pair<String, Double>> = listOf(),
-    val top5MostExpensivePurchases: List<Double> =listOf()
+    val top5MostExpensivePurchases: List<Pair<String, Double>> =listOf()
 
     )

@@ -7,6 +7,7 @@ import com.expense.tracker.data.usecase.ExpenseListUseCase
 import com.expense.tracker.data.usecase.ExpensesModel
 import com.expense.tracker.data.usecase.ManageAppGeneratedExpenseUseCase
 import com.expense.tracker.commons.LifecycleOwnerEvents
+import com.expense.tracker.commons.LifecycleOwnerEvents.*
 import com.expense.tracker.ui.core.AppRoutes
 import com.expense.tracker.ui.features.dashboard.intents.DashboardUIIntent
 import com.expense.tracker.ui.features.dashboard.states.DashboardState
@@ -40,7 +41,7 @@ class DashboardViewModel @Inject constructor(
             is DashboardUIIntent.GetALLExpenses -> {getAllCachedExpensesAndEmit()}
             is DashboardUIIntent.AddNew -> {
                 viewModelScope.launch {
-                    _ownerEvents.emit(LifecycleOwnerEvents.NavigateToComposable(AppRoutes.AddOrEditExpense.route))
+                    _ownerEvents.emit(NavigateToComposable(AppRoutes.AddOrEditExpense.route))
                 }
             }
             is DashboardUIIntent.DeleteExpense -> {
@@ -50,13 +51,19 @@ class DashboardViewModel @Inject constructor(
                     getAllCachedExpensesAndEmit(true)
                 }
             }
-            is DashboardUIIntent.OpenPreview -> {}
+            is DashboardUIIntent.OpenPreview -> {
+                viewModelScope.launch {
+                    _ownerEvents.emit(NavigateToComposable(AppRoutes.Preview.route))
+                }
+            }
             is DashboardUIIntent.ViewExpense -> {
                 viewModelScope.launch {
-                    _ownerEvents.emit(LifecycleOwnerEvents.NavigateToComposable(AppRoutes.AddOrEditExpense.route))
+                    _ownerEvents.emit(NavigateToComposable(AppRoutes.AddOrEditExpense.route))
                 }
             }
             is DashboardUIIntent.ShowDateChooser -> {}
+            is DashboardUIIntent.ExportExpenseAsPDF -> {}
+            is DashboardUIIntent.ShareExpenseAsText -> {}
         }
     }
 

@@ -3,6 +3,7 @@ package com.expense.tracker.data.usecase
 import androidx.annotation.Keep
 import com.expense.tracker.commons.DateFormats
 import com.expense.tracker.commons.capitaliseEachWord
+import com.expense.tracker.commons.toDate
 import com.expense.tracker.commons.toDateString
 import com.expense.tracker.data.remote.dto.ExpenseDTO
 import com.expense.tracker.data.remote.remote.ExpenseRemote
@@ -38,7 +39,8 @@ class ExpenseListUseCase @Inject constructor(
         val cache =  remoteCache.getUserExpenses()
         val dto = expenseMapper.entityToDto(cache)
         val model = expenseMapper.dtoToUiModel(dto)
-        val finalModel = ExpensesModel(userGenerated.data+model?.data.orEmpty())
+        val allEntries = userGenerated.data + model?.data.orEmpty()
+        val finalModel = ExpensesModel(allEntries.sortedByDescending { it.timestamp.toDate() })
         return finalModel
 
     }
@@ -60,7 +62,7 @@ class ExpenseMapper @Inject constructor() {
             data = dto.data.map { dtoItem->
                 ExpensesModel.ExpenseItemModel(
                     amount = dtoItem.amount,
-                    billImageUrl = dtoItem.billImageUrl,
+                    billImageUrl = dtoItem.billImageUrl.orEmpty(),
                     category = dtoItem.category,
                     currency = dtoItem.currency,
                     id = dtoItem.id,
@@ -158,10 +160,9 @@ data class ExpensesModel(val data: List<ExpenseItemModel>) {
             }
     }
 
-    fun top5MostExpensivePurchases(): List<Double> {
-        val sorted = data.map { it.amountInINR() }
-            .sortedDescending()
-            .take(5)
+    fun top5MostExpensivePurchases() :List<Pair<String, Double>> {
+
+        val sorted = data.map { it.notes.orEmpty() to it.amountInINR() }.sortedByDescending { it.second }.take(5)
         Timber.d("Top 5 expensive purchases: $sorted")
         return sorted
     }
